@@ -2,7 +2,7 @@
 
 ## What was run, 23 December 2026
 
-Packages could not be downloaded where this was built. The app was therefore run in Chromium with `tests/standin/three.ts`, a small substitute for the parts of Three.js it uses. All lighting and surface code is the project's own GLSL, so pictures should match closely, but **this is not a test of Three.js itself**, nor of `vite build`.
+Packages could not be downloaded where this was built. The app was therefore run in Chromium with `tests/standin/three.ts`, a small substitute for the parts of Three.js it uses. All lighting and surface code is the project's own GLSL, so pictures should match closely, but **those local runs are not a test of Three.js itself**. The GitHub Actions run is.
 
 | Check | Result |
 |---|---|
@@ -10,7 +10,7 @@ Packages could not be downloaded where this was built. The app was therefore run
 | `tests/browser.test.mjs` acceptance tests, 1366 × 768 and 390 × 844, under a project sub-path | 19 passed |
 | `tests/terrain_import_test.py` | passed, invented data |
 | TypeScript, against the stand-in's types | no errors |
-| Real Three.js, `vite build`, GitHub workflow | **not run** |
+| `vite build` and the acceptance tests with real Three.js 0.170.0, on GitHub Actions (Chromium, software rendering) | build passed; 18 of 19 on the first run. The resize test did not wait long enough and was corrected. See the Actions tab for the latest run |
 | Frame rate on a real graphics card or phone; Safari and Firefox; screen readers | **not measured** |
 
 ## Run it against the real library

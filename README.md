@@ -57,7 +57,7 @@ Add `#1938-gate`, `#iron-age-exterior` and so on to the address to link to one v
 - **Terrain:** Environment Agency lidar has not been used. [docs/terrain-import.md](docs/terrain-import.md) explains how to add it.
 - **Plans:** the 1939 and 1984 drawings have not been georeferenced, so trench positions are approximate.
 - **Sources:** the 1939 report and the 1984 interim were read as extracted web text. The figures, plates and the full 1986 paper were not studied. Check numbers against the originals before citing them.
-- **Testing:** see [docs/testing.md](docs/testing.md). The automated runs used a stand-in for Three.js.
+- **Testing:** see [docs/testing.md](docs/testing.md). Local runs used a stand-in for Three.js; GitHub Actions tests the real library.
 - **Speed:** frame rate has not been measured on a real graphics card or phone. Detail drops automatically when frames are slow.
 
 ## Layout
