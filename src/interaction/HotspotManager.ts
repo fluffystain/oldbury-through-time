@@ -46,14 +46,18 @@ export class HotspotManager {
     return true;
   }
   visible(): Artifact[] { return this.spots.filter((s) => s.seen).map((s) => s.a); }
+  private ui: DOMRect[] = [];
+  /** a marker never sits under a panel, where it could be seen but not tapped */
+  private covered(x: number, y: number) { return this.ui.some((r) => x > r.left - 20 && x < r.right + 20 && y > r.top - 20 && y < r.bottom + 20); }
   update(force = false) {
     const cam = this.w.camera, W = window.innerWidth, H = window.innerHeight, v = new THREE.Vector3(), slow = force || this.tick++ % 6 === 0; let changed = false; const used: [number, number][] = [];
+    if (slow) this.ui = ['card', 'tools', 'views', 'eras', 'stick', 'legend', 'list', 'map', 'settings'].map((k) => document.getElementById(k)!.getBoundingClientRect()).filter((r) => r.width > 0);
     for (const s of this.spots) {
       v.copy(s.p).applyQuaternion(this.w.site.quaternion); s.d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96 && s.d < 46;
       if (slow || !on) { const q = on && (!this.w.current.timber || s.a.model !== 'timber' || this.w.timberOn) && this.clear(s.p, s.a.radius); if (q !== s.seen) { s.seen = q; changed = true; } }
       if (s.seen) { const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; s.el.dataset.x = x.toFixed(0); s.el.dataset.y = y.toFixed(0); s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
     }
-    for (const s of [...this.spots].sort((a, b) => a.d - b.d)) { const x = +(s.el.dataset.x ?? 0), y = +(s.el.dataset.y ?? 0), show = s.seen && y > 96 && y < H - 120 && !used.some(([a, b]) => Math.hypot(a - x, b - y) < 46); if (show) used.push([x, y]); if (s.el.hidden === show) s.el.hidden = !show; s.el.classList.toggle('flip', x > W - 190); }
+    for (const s of [...this.spots].sort((a, b) => a.d - b.d)) { const x = +(s.el.dataset.x ?? 0), y = +(s.el.dataset.y ?? 0), show = s.seen && !this.covered(x, y) && !used.some(([a, b]) => Math.hypot(a - x, b - y) < 46); if (show) used.push([x, y]); if (s.el.hidden === show) s.el.hidden = !show; s.el.classList.toggle('flip', x > W - 190); }
     return changed;
   }
   private cast(x: number, y: number) { const c = new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1); this.ray.setFromCamera(c, this.w.camera); }

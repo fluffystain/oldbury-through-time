@@ -380,6 +380,39 @@
    "positionStatus": "illustrative local placement; not a findspot"
   },
   {
+   "id": "roman-post",
+   "era": "roman",
+   "title": "Decayed gate post",
+   "date": "Broad Roman period",
+   "evidenceClass": "hypothesis",
+   "kind": "Interpretation",
+   "description": "If timber stood in the sockets found in 1938, it would have rotted or been taken long before the later Roman pottery was dropped. A low stump stands in for that loss.",
+   "material": "Oak assumed",
+   "unknown": "When and how the gate went. The 1938 report noted signs of fire on one post and on the road.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "stump",
+   "position": [
+    -2.13,
+    -0.7,
+    0.25
+   ],
+   "radius": 0.5,
+   "views": [
+    "gate",
+    "interior",
+    "exterior"
+   ],
+   "size": "About 25 cm across, invented",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
    "id": "1938-section",
    "era": "1938",
    "title": "1938 rampart section",
@@ -403,7 +436,7 @@
    "position": [
     6,
     2.2,
-    0.7
+    1.2
    ],
    "radius": 1.5,
    "views": [
@@ -435,7 +468,7 @@
    "position": [
     -2.1,
     -0.7,
-    0.1
+    1.0
    ],
    "radius": 0.8,
    "views": [
@@ -566,7 +599,7 @@
    "position": [
     17.5,
     -0.6,
-    1.5
+    2.5
    ],
    "radius": 2,
    "views": [
@@ -574,6 +607,39 @@
     "interior"
    ],
    "size": "Slice about 21 m long",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1984-bank",
+   "era": "1984",
+   "title": "Bank and gateway in 1984",
+   "date": "As it stood in 1984",
+   "evidenceClass": "recorded",
+   "kind": "Recorded feature, illustrative surface",
+   "description": "Survival varied sharply over a short distance. The bank stood 2.7 m high in the 1984 trench but only 1.2 m in the 1938 section, 11.5 m to the north.",
+   "material": "Sand, sandstone rubble, turf",
+   "unknown": "The bank’s height between the two trenches. The slope drawn here simply joins the two figures.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "bank",
+   "position": [
+    -6,
+    -0.8,
+    1.2
+   ],
+   "radius": 1.7,
+   "views": [
+    "exterior",
+    "gate",
+    "interior"
+   ],
+   "size": "Model slice about 6.5 m wide",
    "placedInScene": false,
    "rotation": 0,
    "positionStatus": "illustrative local placement; not a findspot"

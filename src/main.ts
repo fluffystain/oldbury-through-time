@@ -122,13 +122,16 @@ async function start() {
     if (insp.open) { insp.render(dt); return; }
     if (cam.update(dt, state.calm)) { const n = nearestView(cam.x, cam.z), v = n.d < 1.2 ? n.id : null; if (v !== state.view) { state.view = v; viewSeg(v); } }
     w.render(clock, !state.calm); if (!peek && hot.update() && !$('list').hidden) list(); if (!$('map').hidden) map.update(cam.x, cam.z, cam.yaw); sound.update(clock, cam.moved);
-    if (++tick % 40 === 0 && !$('settings').hidden) setTxt('sInfo', `${w.fps.toFixed(0)} frames a second · ${q.name} detail · ${(w.renderer.info.render.triangles / 1e6).toFixed(2)} M triangles · Three.js r${THREE.REVISION}`);
+    if (++tick % 40 === 0 && !$('settings').hidden) setTxt('sInfo', `${w.fps.toFixed(0)} frames a second · ${q.name} detail · ${(w.renderer.info.render.triangles / 1e6).toFixed(2)} M triangles · ${THREE.REVISION === 'stand-in' ? 'built-in fallback renderer' : 'Three.js r' + THREE.REVISION}`);
   };
   const loop = (now: number) => { if (!running) return; const dt = Math.min(0.1, (now - prev) / 1000); w.pace((now - prev) / 1000); prev = now; frame(dt); requestAnimationFrame(loop); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; toast('The graphics card dropped the scene. Reload the page to carry on.', 60000); });
-  frame(0.016); hot.update(true); list(); bar.value = 1; $('load').classList.add('done'); setTimeout(() => { $('load').hidden = true; }, 700); requestAnimationFrame(loop);
+  frame(0.016); if ((w.renderer.info as { programs?: { diagnostics?: { runnable: boolean } }[] | null }).programs?.some((p) => p.diagnostics && !p.diagnostics.runnable)) throw new Error('A shader did not compile on this device.');
+  hot.update(true); list(); bar.value = 1; $('load').classList.add('done'); setTimeout(() => { $('load').hidden = true; }, 700); requestAnimationFrame(loop);
   if (matchMedia('(pointer: coarse)').matches && !store.get('seen')) { toast('Drag to look. Use the thumb pad or tap the ground to walk.', 6000); store.set('seen', '1'); }
   // hooks for the automated acceptance tests
   Object.assign(window, { __oldbury: { state, world: w, cam, hot, insp, setEra, setView, open: (id: string) => open(ARTIFACTS.find((a) => a.id === id)!), close, pose: () => cam.pose(), stop: () => { running = false; }, frame, resume: () => { running = true; prev = performance.now(); requestAnimationFrame(loop); }, artifacts: ARTIFACTS } });
 }
-start().catch((e) => { console.error(e); fallback('Something went wrong while starting the 3D view.'); });
+start().catch((e) => {
+  // preview build only: retry once with the small built-in renderer
+  const g = globalThis as { __oldburyRetry?: () => boolean }; if (THREE.REVISION !== 'stand-in' && g.__oldburyRetry?.()) return; console.error(e); fallback('Something went wrong while starting the 3D view.'); });

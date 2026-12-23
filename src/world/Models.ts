@@ -89,6 +89,7 @@ export function buildModel(kind: string, ter: Terrain, timber: THREE.BufferGeome
     case 'section-1938': cutaway(B, ter, '1938'); break;
     case 'section-1984': cutaway(B, ter, '1984'); break;
     case 'raft': { for (let k = 0; k < 90; k++) { const x = (r() - 0.5) * 2.8, z = lerp(-0.6, 2.2, r()), q = lerp(0.2, 0.5, r()); B.add(stoneShape(11 + (k % 4), 0.35, 5, 0.12), xf([x, q * 0.22 + r() * 0.12, z], [r() * 0.3, r() * 6, r() * 0.3], [q * 1.25, q * 0.6, q]), S()); } for (let k = 0; k < 7; k++) B.add(stoneShape(1 + (k % 6), 0.9, 7, 0.08), xf([-1.3 + k * 0.43, 0.2, 2.5], [0, r() * 0.25, 0], [0.48, 0.44, 0.58]), S()); B.add(box(3.1, 0.1, 3.7), xf([0, -0.03, 0.9]), { layer: LAYER.soil, tri: 0.7, tint: [0.62, 0.62, 0.6] }); break; }
+    case 'stump': B.add(cyl(0.13, 0.06, 0.42, 26, true, 0.5, 3, 16), null, { layer: LAYER.timber, tint: [0.62, 0.57, 0.5], gloss: 0.02 }); break;
     case 'postpit': { // cut in half to show the profile
       const s = { layer: LAYER.soil, tri: 1.4, gloss: 0.03 };
       B.add(lathe([[0, -0.6], [0.14, -0.59], [0.15, -0.3], [0.155, 0], [0.62, 0.01], [0.62, -0.95], [0, -0.95]], 0, Math.PI, 40), null, { ...s, tint: [0.62, 0.63, 0.62] });

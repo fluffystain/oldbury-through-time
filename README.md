@@ -1,0 +1,75 @@
+# Oldbury Through Time: north-east gate
+
+A walkable 3D reconstruction of the north-east gateway of Oldbury hillfort, near Ightham in Kent. Five periods (Iron Age, Roman, 1938, 1984, Present) share one model of the ground and three viewpoints (Exterior, Gate, Interior). 22 objects can be picked out, turned in 3D and checked against their sources.
+
+**This is an illustration, not a survey.** The ground is hand-built, not lidar. See [Limitations](#limitations).
+
+## Run it
+
+Needs Node 20 or later.
+
+```bash
+npm install        # the first time; this also writes package-lock.json, which you should commit
+npm run dev        # http://localhost:5173
+npm run build      # dist/
+npm run preview    # serves dist/
+npm test           # content checks
+npx playwright install chromium && npm run test:browser   # acceptance tests against dist/
+```
+
+Once `package-lock.json` is committed, use `npm ci` in place of `npm install`. The lockfile is missing because this project was built where packages could not be downloaded.
+
+## Put it on GitHub Pages
+
+Nothing has been pushed or published to GitHub. To do it yourself:
+
+```bash
+npm install && git add package-lock.json && git commit -m "Add lockfile"
+git switch main && git merge feature/north-east-gate
+gh repo create oldbury-through-time --private --source=. --push    # or --public
+```
+
+Then open the repository's **Settings > Pages** and set **Source** to **GitHub Actions**. Pages on a private repository needs a paid GitHub plan. Each push to `main` tests, builds and deploys. The build uses relative paths, so it works at `https://<you>.github.io/<repo>/` without editing.
+
+## Controls
+
+| | Mouse and keyboard | Touch |
+|---|---|---|
+| Look | Drag | Drag |
+| Walk | W A S D or arrow keys; double-click the ground | Thumb pad, or tap the ground |
+| Turn | Q and E, or left and right arrows | Drag |
+| Period | 1 to 5 | Bottom row |
+| Viewpoint | 8, 9, 0 | Row above it |
+| Inspect | Click a marker or object, or use Objects | Tap |
+| Evidence | V | Evidence button |
+| Close | Escape | Close button |
+
+Add `#1938-gate`, `#iron-age-exterior` and so on to the address to link to one view.
+
+## What is sourced and what is invented
+
+| From published reports | Invented or inferred |
+|---|---|
+| Gate-post sockets 14 ft apart, north-western one larger (1938) | Everything above ground at the gate |
+| Bank of sand and rubble with a stone face; raft and rear kerb (1984) | Original height, neatness and length of the wall |
+| Ditch 3 m in front of the revetment, cut 2.4 m to a flat bed (1984) | Ditch width and outer edge |
+| 1984 trench 3 × 24 m, 11.5 m south of the 1938 section | Where both trenches sit relative to the gate |
+| Bank surviving 1.2 m (1938 section) and 2.7 m (1984) | The slope between them |
+| Finds: pottery, quern, 40+ slingstones, Roman sherds | The shape and position of every object shown |
+| | All trees, scrub, paths, spoil heaps, kit and distant hills |
+
+[docs/evidence-register.md](docs/evidence-register.md) has the detail. In the app, **Evidence** tints each surface by class, with patterns as well as colours.
+
+## Limitations
+
+- **Terrain:** Environment Agency lidar has not been used. [docs/terrain-import.md](docs/terrain-import.md) explains how to add it.
+- **Plans:** the 1939 and 1984 drawings have not been georeferenced, so trench positions are approximate.
+- **Sources:** the 1939 report and the 1984 interim were read as extracted web text. The figures, plates and the full 1986 paper were not studied. Check numbers against the originals before citing them.
+- **Testing:** see [docs/testing.md](docs/testing.md). The automated runs used a stand-in for Three.js.
+- **Speed:** frame rate has not been measured on a real graphics card or phone. Detail drops automatically when frames are slow.
+
+## Layout
+
+`src/world` terrain, eras, camera, light, materials, vegetation and structures. `src/interaction` input, hotspots, inspector. `src/ui` interface. `src/data` all text, viewpoints and evidence classes. `tools` texture generator, terrain import, offline build. `tests` checks and stand-in.
+
+Oldbury hillfort is a Scheduled Monument (1007458). Do not dig, detect or remove anything there.
