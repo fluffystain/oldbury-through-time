@@ -21,15 +21,7 @@ Once `package-lock.json` is committed, use `npm ci` in place of `npm install`. T
 
 ## Put it on GitHub Pages
 
-Nothing has been pushed or published to GitHub. To do it yourself:
-
-```bash
-npm install && git add package-lock.json && git commit -m "Add lockfile"
-git switch main && git merge feature/north-east-gate
-gh repo create oldbury-through-time --private --source=. --push    # or --public
-```
-
-Then open the repository's **Settings > Pages** and set **Source** to **GitHub Actions**. Pages on a private repository needs a paid GitHub plan. Each push to `main` tests, builds and deploys. The build uses relative paths, so it works at `https://<you>.github.io/<repo>/` without editing.
+Open the repository's **Settings > Pages** and set **Source** to **GitHub Actions**, then run the workflow from the **Actions** tab. Until then the deploy step fails, but the build and test steps still run. After that, each push to `main` tests, builds and deploys. The build uses relative paths, so it works at `https://<you>.github.io/<repo>/` without editing.
 
 ## Controls
 
