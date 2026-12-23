@@ -23,10 +23,15 @@ export interface Heightmap { nx: number; nz: number; x0: number; z0: number; ste
 
 export const pathX = (z: number) => (z < -9 ? Math.sin((z + 9) * 0.075) * 3.4 + (z + 9) * 0.04 : z > 6 ? Math.sin((z - 6) * 0.06) * 2.6 : 0);
 
-/** natural hill without any earthwork */
+let DEM: Heightmap | null = null;
+/** Supply surveyed ground (see docs/terrain-import.md). It already contains today's earthwork. */
+export function setDem(d: Heightmap | null) { DEM = d; }
+
+/** The hill without any earthwork. With surveyed data: that surface minus our model of today's bank and ditch. */
 export function natural(x: number, z: number): number {
+  if (DEM) return sampleDem(DEM, x, z) - bank(x, z, 'present') - ditch(x, z, 'present');
   const d = Math.max(0, -z - 1.5);
-  const out = -(0.085 * d + 0.00135 * d * d);
+  const far = Math.max(0, d - 42), out = -(0.142 * d - 0.00085 * d * d) - 0.0036 * far * far;
   const inn = z > 0 ? 0.012 * z : 0;
   return (d > 0 ? out : inn) + fbm(x * 0.045, z * 0.045, 3) * 0.75 * smooth(4, 26, Math.abs(z)) + fbm(x * 0.35, z * 0.35, 3) * 0.07 - x * 0.006;
 }
@@ -79,15 +84,12 @@ export function trenchFloor(x: number, z: number, t: Trench): number {
 }
 
 export class Terrain {
-  dem: Heightmap | null = null;
-  constructor(public era: EraId, dem: Heightmap | null = null) { this.dem = dem; }
+  constructor(public era: EraId) {}
 
   /** ground before any trench was dug */
   surface(x: number, z: number): number {
-    const E = this.era, nat = this.dem ? sampleDem(this.dem, x, z) : natural(x, z);
-    // A surveyed DTM already contains the present earthwork, so only add ours to older eras by difference
-    let h = nat + (this.dem && (E === 'present') ? 0 : bank(x, z, E) + ditch(x, z, E));
-    if (this.dem && E !== 'present') h -= bank(x, z, 'present') + ditch(x, z, 'present');
+    const E = this.era; if (DEM && E === 'present') return sampleDem(DEM, x, z); // exactly the survey, no invented detail
+    let h = natural(x, z) + bank(x, z, E) + ditch(x, z, E);
     const p = Math.abs(x - pathX(z)), worn = E === 'iron-age' ? 0.24 : E === 'roman' ? 0.16 : E === 'present' ? 0.2 : 0.1;
     h -= worn * (1 - smooth(0.3, 1.7, p));
     if (E === 'iron-age' || E === 'roman') h += fbm(x * 0.8, z * 0.8, 3) * 0.05; else h += fbm(x * 0.5, z * 0.5, 3) * 0.1 * smooth(1, 4, p);
@@ -117,7 +119,7 @@ export class Terrain {
   /** splat weights: grass, litter, soil, rock */
   splat(x: number, z: number, slope: number): [number, number, number, number] {
     const E = this.era, p = Math.abs(x - pathX(z)) + fbm(x * 0.9, z * 0.9, 3) * 0.55, n = fbm(x * 0.21 + 5, z * 0.21, 3);
-    let path = 1 - smooth(0.35, E === 'present' ? 1.35 : 1.7, p);
+    let path = 1 - smooth(0.45, E === 'present' ? 1.35 : E === 'iron-age' ? 2.1 : 1.6, p);
     if (Math.abs(z) < 5 && (E === 'iron-age')) path = Math.max(path, 1 - smooth(1.7, 2.6, Math.abs(x)));
     let g = 1, l = 0, s = path * 1.6, r = 0;
     const steep = smooth(0.55, 1.1, slope);
@@ -135,6 +137,11 @@ export class Terrain {
   isDug(x: number, z: number): boolean {
     if (this.era === '1938') { const c = CLEAR_1938; return inT(TRENCH_1938, x, z) || (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1); }
     return this.era === '1984' && (inT(TRENCH_1984, x, z) || inT(EXT_1984, x, z));
+  }
+  /** spoil heaps and tarpaulins: no grass pokes through */
+  covered(x: number, z: number): boolean {
+    const c = this.era === '1984' ? [[12.4, 6.6, 2.7], [12.2, -9.6, 2.1], [22, 2.5, 2.3]] : this.era === '1938' ? [[10.4, 5.4, 2.2], [-4.9, 6.8, 1.6], [9.7, -9.8, 1.6]] : [];
+    return c.some(([a, b, r]) => Math.hypot(a - x, b - z) < r) || (this.era === '1984' && x > 2 && x < 5.6 && z > 9 && z < 11.5);
   }
   nearDig(x: number, z: number): boolean {
     const m = 0.55 + vnoise(x * 2, z * 2) * 0.5;
@@ -201,12 +208,12 @@ export class Terrain {
       const s = this.splat(x, z, Math.min(2, sl)), patch = fbm(x * 0.13, z * 0.13 + 30, 3), k = (j * n + i) * 4;
       let dens = clamp(s[0] * 1.15 - s[1] * 0.75 - s[2] * 0.75 - s[3]) * (sl > 1.7 ? 0 : 1), len = 0.2 + patch * 0.1, dry = 0.42 + patch * 0.5;
       const bk = bank(x, z, E);
-      if (E === 'iron-age') { if (z < -12) len = 0.3 + patch * 0.26; if (z > 7) len = 0.11 + patch * 0.06; if (bk > 0.4) { len = 0.24; dry = 0.62; } }
-      if (E === 'roman') { len = 0.33 + patch * 0.24; dry = 0.56 + patch * 0.4; }
+      if (E === 'iron-age') { if (z < -12) len = 0.17 + patch * 0.2; if (z > 7) len = 0.11 + patch * 0.06; if (bk > 0.4) { len = 0.24; dry = 0.62; } }
+      if (E === 'roman') { len = 0.22 + patch * 0.2; dry = 0.5 + patch * 0.4; }
       if (E === 'present') { len = 0.13 + patch * 0.07; dry = 0.22; dens *= z > 9 ? 1 : 0.75; }
       if (E === '1938') { len = 0.17 + patch * 0.14; dry = 0.6; }
       if (E === '1984') { len = 0.21 + patch * 0.16; dry = 0.46; }
-      if (this.isDug(x, z) || this.nearDig(x, z)) dens = 0;
+      if (this.isDug(x, z) || this.nearDig(x, z) || this.covered(x, z)) dens = 0;
       d.set([H, dens, Math.max(0.05, len), clamp(dry, 0.05, 0.95)], k);
     }
     const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType);
@@ -234,7 +241,7 @@ export function farGeometry(): THREE.BufferGeometry {
   const f = (x: number, z: number) => {
     const r = Math.hypot(x, z), near = natural(clamp(x, -95, 95), clamp(z, -95, 95)), k = smooth(80, 260, r), dir = z / r; // +1 interior
     const low = dir < 0.35 ? lerp(-46, -4, smooth(-0.35, 0.35, dir)) : -4;
-    const hills = fbm(x * 0.0017 + 2, z * 0.0017, 4) * 46 + smooth(700, 2300, r) * 74 * (0.6 + 0.8 * vnoise(x * 0.0011, z * 0.0011 + 7));
+    const hills = fbm(x * 0.0017 + 2, z * 0.0017, 4) * 46 + smooth(800, 2600, r) * 105 * (0.6 + 0.8 * vnoise(x * 0.0011, z * 0.0011 + 7));
     return lerp(near - 0.35, low + hills, k);
   };
   for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) {

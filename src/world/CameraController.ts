@@ -73,4 +73,4 @@ export class CameraController {
   pose() { return { x: this.x, z: this.z, yaw: this.yaw, pitch: this.pitch }; }
 }
 /** nominal ground level at each viewpoint, before any earthwork */
-const NATURAL_Y: Record<ViewId, number> = { exterior: -3.1, gate: -0.75, interior: 0.35 };
+const NATURAL_Y: Record<ViewId, number> = { exterior: -2.9, gate: -0.75, interior: 0.35 };

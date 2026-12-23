@@ -1,0 +1,6 @@
+/* node tests/models-shot.mjs <build> <out.png> : contact sheet of every inspectable model */
+import path from 'node:path'; import fs from 'node:fs'; import { launch, open, serve } from './harness.mjs';
+const [dir, out] = process.argv.slice(2), s = await serve(path.resolve(dir)), b = await launch(), { page, errors } = await open(b, s.url, { width: 800, height: 420, quality: 'medium', hash: '#iron-age-gate' });
+const url = await page.evaluate(async () => { const o = __oldbury; o.stop(); o.state.calm = true; const L = o.artifacts, C = 5, W = 390, H = 400, g = document.createElement('canvas'); g.width = C * W; g.height = Math.ceil(L.length / C) * H; const x = g.getContext('2d'); x.font = '20px sans-serif'; x.fillStyle = '#fff'; const v = document.getElementById('view');
+  for (let k = 0; k < L.length; k++) { await o.setEra(L[k].era); o.open(L[k].id); const r = document.getElementById('stage').getBoundingClientRect(), p = v.width / innerWidth; o.frame(0); x.drawImage(v, r.left * p, r.top * p, r.width * p, r.height * p, (k % C) * W, ((k / C) | 0) * H, W, (W * r.height) / r.width); x.fillText(L[k].id, (k % C) * W + 8, ((k / C) | 0) * H + 24); o.close(); } return g.toDataURL('image/jpeg', 0.88); });
+fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); if (errors.length) console.log(errors.slice(0, 5)); await b.close(); s.close();

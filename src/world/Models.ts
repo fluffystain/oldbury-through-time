@@ -22,12 +22,12 @@ function sherd(B: Builder, seed: number, prof: (v: number) => [number, number], 
 const curve = (p: [number, number][]) => (v: number): [number, number] => { const t = clamp(v) * (p.length - 1), k = Math.min(p.length - 2, Math.floor(t)), f = t - k, q = (i: number) => p[clamp(i, 0, p.length - 1)], c = (j: 0 | 1) => { const a = q(k - 1)[j], b = q(k)[j], d = q(k + 1)[j], e = q(k + 2)[j]; return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f); }; return [c(0), c(1)]; };
 
 function ironSherd(B: Builder) {
-  const c = (u: number, v: number, i: boolean): V3 => { const n = fbm(u * 2.4, v * 2.2 + 3, 3), k = smooth(-0.5, 0.5, n + (v - 0.45) * 0.9); return i ? [0.26, 0.22, 0.18] : [lerp(0.66, 0.15, k), lerp(0.43, 0.135, k), lerp(0.27, 0.125, k)]; };
+  const c = (u: number, v: number, i: boolean): V3 => { const n = fbm(u * 2.4, v * 2.2 + 3, 3), k = smooth(-0.5, 0.5, n + (v - 0.45) * 0.9); return i ? [0.22, 0.22, 0.24] : [lerp(0.5, 0.15, k), lerp(0.44, 0.155, k), lerp(0.42, 0.18, k)]; };
   sherd(B, 3, curve([[0.075, 0], [0.1, 0.035], [0.112, 0.07], [0.108, 0.098], [0.099, 0.106], [0.1, 0.112], [0.094, 0.121], [0.1, 0.134], [0.108, 0.141], [0.107, 0.146]]), 0.009, 0.62, 5.5, c, [0.34, 0.28, 0.22], 0.34);
 }
 function romanSherd(B: Builder) {
-  const c = (u: number, v: number, i: boolean): V3 => { const n = smooth(0.2, 0.5, fbm(u * 5, v * 5, 3)); return i ? [1.15, 0.55, 0.32] : [lerp(1.28, 1.15, n), lerp(0.42, 0.85, n), lerp(0.2, 0.6, n)]; };
-  sherd(B, 8, curve([[0.1, 0], [0.116, 0.03], [0.127, 0.058], [0.131, 0.064], [0.128, 0.07], [0.129, 0.092], [0.132, 0.1], [0.141, 0.106], [0.141, 0.116], [0.133, 0.119]]), 0.007, 0.5, 7, c, [1.2, 0.5, 0.28], 0.5);
+  const c = (u: number, v: number, i: boolean): V3 => { const n = smooth(0.2, 0.5, fbm(u * 5, v * 5, 3)); return i ? [0.95, 0.56, 0.4] : [lerp(1.0, 1.0, n), lerp(0.46, 0.82, n), lerp(0.32, 0.66, n)]; };
+  sherd(B, 8, curve([[0.1, 0], [0.116, 0.03], [0.127, 0.058], [0.131, 0.064], [0.128, 0.07], [0.129, 0.092], [0.132, 0.1], [0.141, 0.106], [0.141, 0.116], [0.133, 0.119]]), 0.007, 0.5, 7, c, [1, 0.52, 0.36], 0.5);
 }
 function quern(B: Builder) {
   const R = 0.21, H = 0.075, f = (u: number, v: number, top: boolean): V3 => {
@@ -42,7 +42,7 @@ function quern(B: Builder) {
 }
 function groundBlock(B: Builder, ter: Terrain, x0: number, x1: number, z0: number, z1: number, step: number, base: number) {
   const nx = Math.round((x1 - x0) / step), nz = Math.round((z1 - z0) / step), at = (u: number, v: number): V3 => { const x = lerp(x0, x1, u), z = lerp(z0, z1, v); return [x, ter.height(x, z), z]; };
-  const top = surface(nx, nz, at, 1, 1, true), o = B.p.length / 3; B.add(top, null, { layer: LAYER.grass, tri: 0.6, gloss: 0.03 });
+  const top = surface(nx, nz, at, 1, 1, true), o = B.p.length / 3; B.add(top, null, { layer: LAYER.grass, tri: 0.6, gloss: 0.03, tint: [0.72, 0.68, 0.72] });
   for (let k = 0; k < top.p.length / 3; k++) { const x = top.p[k * 3], z = top.p[k * 3 + 2], w = ter.splat(x, z, Math.hypot(top.n[k * 3], top.n[k * 3 + 2]) / Math.max(0.2, Math.abs(top.n[k * 3 + 1]))), b = w[2] > 0.5 || w[3] > 0.3 ? 0 : w[1] > 0.6 ? 2 : 1; B.m[(o + k) * 4] = b; B.m[(o + k) * 4 + 2] = ter.evidenceAt(x, z); if (b === 0) { B.t[(o + k) * 4] = 0.95; B.t[(o + k) * 4 + 1] = 0.85; B.t[(o + k) * 4 + 2] = 0.68; } }
   const side = (f: (t: number) => [number, number], n: number, flip: boolean) => B.add(surface(n, 10, (t, v) => { const [x, z] = f(t); return [x, lerp(base, ter.height(x, z), v), z]; }, 1, 1, flip), null, { layer: LAYER.soil, tri: 0.6, tint: [0.82, 0.68, 0.5], gloss: 0.03 });
   side((t) => [lerp(x0, x1, t), z0], nx, true); side((t) => [lerp(x0, x1, t), z1], nx, false); side((t) => [x0, lerp(z0, z1, t)], nz, false); side((t) => [x1, lerp(z0, z1, t)], nz, true);
@@ -81,7 +81,7 @@ export function buildModel(kind: string, ter: Terrain, timber: THREE.BufferGeome
     case 'iron-sherd': ironSherd(B); break;
     case 'roman-sherd': romanSherd(B); break;
     case 'quern': quern(B); break;
-    case 'slingstone': B.add(stoneShape(31, 0, 20, 0.05), xf([0, 0, 0], [0, 0, 0], [0.052, 0.04, 0.042]), S([0.82, 0.8, 0.76], 7)); break;
+    case 'slingstone': B.add(surface(56, 40, (u, v) => { const a = -u * 6.2832, b = (v - 0.5) * Math.PI, x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b), q = 1 + fbm(x * 1.4 + 3, y * 1.4 + z * 1.1, 3) * 0.09 + fbm(x * 9, y * 9 + z * 7, 2) * 0.006; return [x * 0.027 * q, y * 0.019 * q, z * 0.022 * q]; }), null, { layer: LAYER.soil, tri: 9, tint: [0.95, 1.0, 1.12], gloss: 0.3 }); break;
     case 'survey-1938': for (let k = 0; k < 4; k++) B.add(cyl(0.0175, 0.0175, 0.125, 18), xf([-0.25 + k * 0.125, 0.02, -0.12], [0, 0, -Math.PI / 2]), plain(k % 2 ? PAINT.white : PAINT.black, 0.4)); trowel(B, xf([0, 0.012, 0.03], [0, Math.PI / 2 - 0.25, 0])); break;
     case 'kit-1984': clipboard(B, xf([-0.16, 0, 0], [0, 0.16, 0])); trowel(B, xf([0.12, 0.012, 0.02], [0, 0.3, 0])); for (let k = 0; k < 4; k++) B.add(cyl(0.0125, 0.0125, 0.1, 16), xf([0.24, 0.013, -0.2 + k * 0.1], [Math.PI / 2, 0, 0.05]), plain(k % 2 ? PAINT.white : PAINT.red, 0.4)); B.add(lathe([[0.012, 0], [0.034, 0], [0.036, 0.008], [0.036, 0.016], [0.012, 0.016]], 0, 6.283, 26), xf([0.13, 0, -0.17]), plain([0.55, 0.4, 0.04], 0.5)); break;
     case 'report': { const c = plain([0.23, 0.27, 0.2], 0.12); B.add(box(0.155, 0.003, 0.235), xf([0, 0, 0]), c); B.add(box(0.15, 0.014, 0.229), xf([0.001, 0.0085, 0]), plain([0.72, 0.67, 0.55], 0.05)); B.add(box(0.155, 0.003, 0.235), xf([0, 0.017, 0]), c); B.add(box(0.012, 0.02, 0.235), xf([-0.077, 0.0085, 0]), plain([0.16, 0.07, 0.045], 0.25)); B.add(box(0.08, 0.0006, 0.045), xf([0.01, 0.0188, -0.05]), plain([0.68, 0.62, 0.48], 0.05)); break; }

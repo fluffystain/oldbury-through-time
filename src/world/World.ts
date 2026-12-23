@@ -3,7 +3,7 @@ import { CameraController } from './CameraController';
 import { EraManager, EraScene } from './EraManager';
 import { Lighting } from './Lighting';
 import { loadTextures, Materials } from './Materials';
-import { EraId, farGeometry, Heightmap } from './Terrain';
+import { EraId, farGeometry, Heightmap, setDem } from './Terrain';
 import { surface } from './util';
 import { Quality, Vegetation } from './Vegetation';
 
@@ -16,6 +16,7 @@ export class World {
   constructor(readonly canvas: HTMLCanvasElement, readonly q: Quality) {}
 
   async init(base: string, dem: Heightmap | null, keep: number, first: EraId, onProgress: (f: number, msg: string) => void) {
+    setDem(dem);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.q.name !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.info.autoReset = true;
     const tex = await loadTextures(base, this.q.tex, (f) => onProgress(f * 0.6, 'Loading sandstone, soil and leaves'));
@@ -28,7 +29,7 @@ export class World {
     onProgress(0.68, 'Growing trees'); await pause();
     this.veg = new Vegetation(this.m, this.q); this.site.add(this.veg.grassMesh);
     this.light = new Lighting(this.m, this.site, this.q.shadow);
-    this.eras = new EraManager(this.m, this.veg, this.q, dem, keep);
+    this.eras = new EraManager(this.m, this.veg, this.q, keep);
     onProgress(0.85, 'Shaping the earthworks'); await pause();
     this.show(first); this.walker = new CameraController(this.camera, this.site, this.current); this.resize();
     return tex.missing;

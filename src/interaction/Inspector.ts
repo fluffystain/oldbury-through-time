@@ -33,7 +33,7 @@ export class Inspector {
   clear() { if (this.mesh) { this.pivot.remove(this.mesh); if (this.mesh.geometry !== (this.w.current.timber as THREE.Mesh | null)?.geometry) this.mesh.geometry.dispose(); this.mesh = null; } this.open = null; }
   render(dt: number) {
     const R = this.w.renderer, r = this.stage.getBoundingClientRect(), H = window.innerHeight; if (this.spin) this.yaw += dt * 0.22;
-    this.pivot.rotation.set(this.pitch, this.yaw, 0, 'XYZ'); this.cam.aspect = r.width / Math.max(1, r.height); const d = 4.1 / Math.min(1, this.cam.aspect * 1.05) / this.zoom; this.cam.position.set(0, 0, d); this.cam.updateProjectionMatrix();
+    this.pivot.rotation.set(this.pitch, this.yaw, 0, 'XYZ'); this.cam.aspect = r.width / Math.max(1, r.height); const d = 3.75 / Math.min(1, this.cam.aspect * 1.05) / this.zoom; this.cam.position.set(0, 0, d); this.cam.updateProjectionMatrix();
     const s = this.w.m.shared, k = ['uSunCol', 'uSkyCol', 'uGroundCol', 'uExposure', 'uMono', 'uFilm', 'uSat', 'uSun'], old = k.map((q) => (typeof s[q].value === 'number' ? s[q].value : s[q].value.clone()));
     s.uSunCol.value.set(2.5, 2.35, 2.1); s.uSkyCol.value.set(0.62, 0.68, 0.74); s.uGroundCol.value.set(0.2, 0.19, 0.17); s.uExposure.value = 0.95; s.uMono.value = 0; s.uFilm.value = 0; s.uSat.value = 1; s.uSun.value.set(-0.5, 0.62, 0.6).normalize();
     R.setClearColor(0x24282a, 1); R.setViewport(r.left, H - r.bottom, r.width, r.height); R.render(this.scene, this.cam); R.setViewport(0, 0, window.innerWidth, H);

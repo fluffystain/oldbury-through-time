@@ -6,7 +6,7 @@ const s = await serve(path.resolve(dir)), b = await launch(), { page, errors } =
 await page.evaluate(() => { const o = __oldbury; o.stop(); o.state.calm = true; document.getElementById('load').hidden = true; });
 for (const w of want) {
   const m = w.match(/^(.*)-(exterior|gate|interior)$/), t0 = Date.now();
-  const st = await page.evaluate(async ([e, v, x]) => { const o = __oldbury; await o.setEra(e); o.setView(v); if (x) await (0, eval)(`(async()=>{${x}})()`); o.frame(0.016); const r = o.world.renderer; return { tri: r.info.render.triangles, ms: Math.round(o.world.current.buildMs), err: r.gl?.getError(), pose: o.pose() }; }, [m[1], m[2], extra]);
+  const st = await page.evaluate(async ([e, v, x]) => { const o = __oldbury; await o.setEra(e); o.setView(v); if (x) await (0, eval)(`(async()=>{const o=__oldbury;${x}})()`); o.frame(0.016); const r = o.world.renderer; return { tri: r.info.render.triangles, ms: Math.round(o.world.current.buildMs), err: r.gl?.getError(), pose: o.pose() }; }, [m[1], m[2], extra]);
   await page.evaluate(() => { const c = document.getElementById('view'); __oldbury.frame(0.001); const g = document.createElement('canvas'); g.width = c.width; g.height = c.height; g.getContext('2d').drawImage(c, 0, 0); window.__shot = g.toDataURL('image/jpeg', 0.9); });
   fs.writeFileSync(path.join(out, w + '.jpg'), Buffer.from((await page.evaluate(() => window.__shot)).split(',')[1], 'base64')); console.log(w, JSON.stringify(st), Date.now() - t0 + 'ms');
 }

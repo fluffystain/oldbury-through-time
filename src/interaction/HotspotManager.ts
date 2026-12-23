@@ -27,9 +27,9 @@ export class HotspotManager {
       const [x, z, up] = a.position, y = T.height(x, z);
       if (a.placedInScene) { // representative finds rest on a low slab so nobody mistakes the spot for a findspot
         const small = a.model !== 'report' && a.model !== 'photo', kit = a.model === 'kit-1984', lift = small ? (kit ? 0.06 : 0.2) : 0.69;
-        if (small && !kit) slabs.add(stoneShape(41 + a.id.length, 0.88, 7, 0.07), xf([x, y + 0.07, z], [0.02, a.rotation + 0.4, 0.02], [a.radius * 2.5, 0.26, a.radius * 2]), { layer: LAYER.stone, tri: 1.1, gloss: 0.05 });
+        if (small && !kit) slabs.add(stoneShape(41 + a.id.length, 0.88, 7, 0.07), xf([x, y + 0.07, z], [0.02, a.rotation + 0.4, 0.02], [a.radius * 2.5, 0.26, a.radius * 2]), { layer: LAYER.stone, tri: 1.1, gloss: 0.05, ev: 4 });
         const me = new THREE.Mesh(buildModel(a.model, T, null), this.w.m.obj); me.position.set(x, y + lift + (a.model === 'slingstone' ? 0.015 : 0), z); me.rotation.y = a.rotation;
-        if (a.model.endsWith('sherd')) { me.rotation.x = -1.25; me.position.y += -0.075; me.position.z += 0.05; } me.userData.depth = this.w.m.depthObj; this.props!.add(me);
+        if (a.model.endsWith('sherd')) { me.rotation.set(-1.5, 0, a.rotation); me.position.y += -0.085; me.position.z += 0.07; } me.userData.depth = this.w.m.depthObj; this.props!.add(me);
       }
       const mesh = new THREE.Mesh(this.ball); mesh.position.set(x, y + up, z); mesh.scale.setScalar(a.radius); mesh.userData.id = a.id; this.colliders.add(mesh);
       const el = document.createElement('button'); el.type = 'button'; el.className = `marker ${a.evidenceClass}`; el.dataset.id = a.id; el.innerHTML = `<i aria-hidden="true">${this.icon(a.evidenceClass)}</i><span></span>`; el.lastElementChild!.textContent = a.title; el.setAttribute('aria-label', `Inspect: ${a.title}`); el.hidden = true;

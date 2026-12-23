@@ -5,8 +5,8 @@ import { tube } from './Vegetation';
 import type { Materials } from './Materials';
 
 const STONE = { layer: LAYER.stone, tri: 1.1, gloss: 0.06 };
-const blocks = [1, 2, 3, 4, 5, 6].map((k) => stoneShape(k, 0.9, 4, 0.07));
-const rubble = [11, 12, 13, 14].map((k) => stoneShape(k, 0.35, 4, 0.12));
+const blocks = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => stoneShape(k, 0.9, 5, 0.06));
+const rubble = [11, 12, 13, 14, 15].map((k) => stoneShape(k, 0.45, 5, 0.1));
 export const PAINT = { white: [0.72, 0.7, 0.64] as V3, black: [0.02, 0.02, 0.022] as V3, red: [0.5, 0.035, 0.025] as V3, steel: [0.2, 0.19, 0.18] as V3, rust: [0.17, 0.075, 0.035] as V3, wood: [0.42, 0.25, 0.12] as V3, rope: [0.5, 0.4, 0.24] as V3 };
 const P = (tint: V3, gloss = 0.2) => ({ layer: LAYER.plain, tint, gloss, ev: EV.modern });
 const WOOD = (tint: V3 = [1, 0.95, 0.85]) => ({ layer: LAYER.timber, tint, gloss: 0.12, ev: EV.modern });
@@ -14,11 +14,11 @@ const WOOD = (tint: V3 = [1, 0.95, 0.85]) => ({ layer: LAYER.timber, tint, gloss
 /** Stones gathered by shape and drawn as instances */
 class Stones {
   private sets = new Map<Shape, { m: THREE.Matrix4; }[]>();
-  constructor(private ev: number, private tint: V3 = [1, 1, 1]) {}
+  constructor(private ev: number, private tint: V3 = [1, 1, 1], private clean = false) {}
   add(list: Shape[], k: number, p: V3, rot: V3, s: V3) { const q = list[((k % list.length) + list.length) % list.length]; (this.sets.get(q) ?? this.sets.set(q, []).get(q)!).push({ m: xf(p, rot, s) }); }
   flush(g: THREE.Group, m: Materials) {
     for (const [sh, l] of this.sets) {
-      const im = new THREE.InstancedMesh(new Builder().add(sh, null, { ...STONE, ev: this.ev, tint: this.tint }).geometry(), m.inst, l.length);
+      const im = new THREE.InstancedMesh(new Builder().add(sh, null, { ...STONE, ev: this.ev, tint: this.tint, clean: this.clean }).geometry(), m.inst, l.length);
       l.forEach((q, k) => im.setMatrixAt(k, q.m)); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.userData.depth = m.depthInst; g.add(im);
     }
   }
@@ -29,16 +29,16 @@ function revetment(st: Stones, ter: Terrain, era: EraId, r: () => number) {
   const run = (len: number, at: (t: number) => { x: number; z: number; yaw: number; top: number }) => {
     let base = -0.16, c = 0;
     while (base < 1.75) {
-      const ch = lerp(0.2, 0.36, r()); let t = -r() * 0.4;
+      const ch = lerp(0.15, 0.31, r()); let t = -r() * 0.4;
       while (t < len) {
-        const L = lerp(0.34, 0.95, r() * r() + 0.15), q = at(t + L / 2), g = natural(q.x, q.z), rob = era === 'roman' ? 0.22 : 0;
+        const L = lerp(0.24, 0.92, r() * r() + 0.08), q = at(t + L / 2), g = natural(q.x, q.z), rob = era === 'roman' ? 0.22 : 0;
         if (t + L / 2 > 0 && t + L / 2 < len && base < q.top - 0.08 && r() > rob * (base > 0.3 ? 1 : 0.2)) {
           const d = lerp(0.4, 0.6, r()), batter = base * 0.1, nx = Math.sin(q.yaw), nz = Math.cos(q.yaw), out = 0.02 - batter + (r() - 0.5) * 0.09;
-          st.add(blocks, (r() * 6) | 0, [q.x + nx * out, g + base + ch / 2, q.z + nz * out], [(r() - 0.5) * 0.06, q.yaw + (r() - 0.5) * 0.1, (r() - 0.5) * (era === 'roman' ? 0.2 : 0.06)], [L * 1.07, ch * 1.12, d]);
+          st.add(blocks, (r() * 8) | 0, [q.x + nx * out, g + base + ch / 2, q.z + nz * out], [(r() - 0.5) * 0.06, q.yaw + (r() - 0.5) * 0.1, (r() - 0.5) * (era === 'roman' ? 0.2 : 0.06)], [L * 1.07, ch * lerp(0.96, 1.2, r()), d]);
         }
         t += L;
       }
-      base += ch; if (++c > 9) break;
+      base += ch; if (++c > 12) break;
     }
   };
   const h = GATE.half, z0 = GATE.revetZ;
@@ -82,7 +82,7 @@ export function sectionPanel(which: '1938' | '1984', t: Trench, side: 0 | 1, top
 }
 export function addPanel(B: Builder, s: Shape & { layer: number[]; col: V3[] }, m: THREE.Matrix4 | null = null) {
   const o = B.p.length / 3; B.add(s, m, { layer: 0, tri: 0.62, ev: EV.modern, gloss: 0.04 });
-  s.layer.forEach((l, k) => { B.m[(o + k) * 4] = l; B.t.splice((o + k) * 4, 3, ...s.col[k]); });
+  s.layer.forEach((l, k) => { B.m[(o + k) * 4] = l; const c = s.col[k], q = (o + k) * 4; B.t[q] = c[0] * 1.35; B.t[q + 1] = c[1] * 1.32; B.t[q + 2] = c[2] * 1.32; });
 }
 
 function rod(B: Builder, x: number, y: number, z: number, h: number, colour: V3, rot: V3 = [0, 0, 0], band = 0.5) {
@@ -138,6 +138,16 @@ export function clipboard(B: Builder, m: THREE.Matrix4) {
   B.add(box(0.11, 0.011, 0.028), m.clone().multiply(xf([0, 0.008, -0.145])), P([0.5, 0.5, 0.5], 0.8)); B.add(cyl(0.013, 0.013, 0.09, 12), m.clone().multiply(xf([-0.045, 0.014, -0.157], [0, 0, -Math.PI / 2])), P([0.5, 0.5, 0.5], 0.8));
 }
 
+/** adze-dressed timber: rounded-square section, twist, bow and shakes */
+function hewn(r0: number, r1: number, h: number, seed: number, square: number): Shape {
+  const s = cyl(1, 1, h, 28, true, 0, 1, 26);
+  for (let k = 0; k < s.p.length; k += 3) {
+    const y = s.p[k + 1], a = Math.atan2(s.p[k + 2], s.p[k]), l = Math.hypot(s.p[k], s.p[k + 2]), tw = a + y * 0.05 * (seed % 2 ? 1 : -1), sq = 1 / Math.pow(Math.pow(Math.abs(Math.cos(tw)), 6) + Math.pow(Math.abs(Math.sin(tw)), 6), 1 / 6);
+    const R = l * lerp(r0, r1, y / h) * lerp(1, sq * 0.9, square) * (1 + fbm(Math.cos(a) * 1.3 + seed * 7, y * 0.55 + Math.sin(a) * 1.3, 3) * 0.2 + fbm(a * 5 + seed, y * 0.5, 2) * 0.05), bx = fbm(seed * 3.3, y * 0.4, 2) * 0.09, bz = fbm(seed * 5.7, y * 0.4, 2) * 0.09;
+    s.p[k] = Math.cos(a) * R + bx; s.p[k + 2] = Math.sin(a) * R + bz;
+  }
+  const o = smoothNormals(s); for (let k = 0; k < 27; k++) for (let c = 0; c < 3; c++) { const a = k * 3 + c, b = (28 * 27 + k) * 3 + c, m = o.n[a] + o.n[b]; o.n[a] = o.n[b] = m; } return o;
+}
 export interface Built { group: THREE.Group; timber: THREE.Object3D | null; blockers: [number, number, number][] }
 
 /** Rock outcrop: the same natural landmark in every era */
@@ -145,12 +155,12 @@ function outcrop(st: Stones, ter: Terrain) {
   const o: [number, number, number, number, number, number, number][] = [[-7.4, -15.8, 2.3, 1.25, 1.5, 0.3, 0.05], [-9, -15.2, 1.8, 1.7, 1.4, -0.2, -0.04], [-6.3, -14.9, 1.4, 0.75, 1.1, 0.6, 0.08], [-7.9, -14.5, 2.4, 1.05, 1.2, 0.1, 0.03], [-10.3, -16.1, 1.1, 0.6, 0.9, 1.1, 0.1], [-5.7, -16.3, 0.75, 0.42, 0.6, 2, 0.12], [-8.4, -17.3, 0.9, 0.4, 0.7, 0.8, 0.1]];
   o.forEach(([x, z, w, h, d, a, t], k) => st.add(OUT, k, [x, ter.height(x, z) + h * 0.3, z], [t, a, t], [w, h, d]));
 }
-const OUT = [21, 22, 23].map((k) => stoneShape(k, 0.75, 14, 0.13));
+const OUT = [21, 22, 23].map((k) => stoneShape(k, 0.8, 14, 0.16));
 
 export function buildStructures(era: EraId, ter: Terrain, m: Materials): Built {
   const g = new THREE.Group(), r = rng(1984 + era.length * 7 + era.charCodeAt(0)), B = new Builder(), blockers: [number, number, number][] = [[-7.9, -15.4, 1.9], [-9.4, -15.6, 1.1], [-6.2, -15.2, 0.7]];
   let timber: THREE.Object3D | null = null;
-  const nat = new Stones(EV.recorded); outcrop(nat, ter); nat.flush(g, m);
+  const nat = new Stones(EV.recorded, [0.74, 0.73, 0.7]); outcrop(nat, ter); nat.flush(g, m);
   const px = GATE.post;
 
   if (era === 'iron-age') {
@@ -158,11 +168,11 @@ export function buildStructures(era: EraId, ter: Terrain, m: Materials): Built {
     const s2 = new Stones(EV.hypothesis); loose(s2, ter, r, 46, () => [(r() - 0.5) * 6, lerp(-13, 14, r())], 0.06, 0.2);
     // road metalling on the causeway
     loose(s2, ter, r, 90, () => [(r() - 0.5) * 3.6, lerp(-12, 2, r())], 0.05, 0.12); s2.flush(g, m);
-    const T = new Builder(), W = { layer: LAYER.timber, tint: [0.9, 0.84, 0.76] as V3, gloss: 0.06, ev: EV.hypothesis };
-    const post = (x: number, z: number, rad: number, h: number, s: number) => { T.add(cyl(rad * 1.06, rad * 0.94, h + 0.6, 12, true, 0.13, s, 8), xf([x, ter.height(x, z) - 0.6, z], [0.012 * (s % 3) - 0.01, s, 0.014 * (s % 2) - 0.006]), W); blockers.push([x, z, rad + 0.22]); };
+    const T = new Builder(), W = { layer: LAYER.timber, tint: [0.62, 0.58, 0.54] as V3, gloss: 0.04, ev: EV.hypothesis };
+    const post = (x: number, z: number, rad: number, h: number, s: number) => { T.add(hewn(rad * 1.08, rad * 0.92, h + 0.6, s, s === 1 ? 0.8 : 0.35), xf([x, ter.height(x, z) - 0.6, z], [0.012 * (s % 3) - 0.01, s, 0.014 * (s % 2) - 0.006]), W); blockers.push([x, z, rad + 0.22]); };
     post(-px, -0.7, 0.215, 3.25, 1); post(px, -0.7, 0.165, 3.2, 2); post(-px, 1.5, 0.16, 2.95, 3); post(px, 1.5, 0.15, 2.95, 4);
     const top = Math.max(ter.height(-px, -0.7), ter.height(px, -0.7)) + 3.02;
-    T.add(cyl(0.14, 0.12, 5.1, 11, true, 0.12, 6, 8), xf([-2.55, top, -0.72], [0, 0, -Math.PI / 2]), W); T.add(cyl(0.1, 0.1, 4.9, 10, true, 0.12, 7, 6), xf([-2.45, top - 0.24, 1.5], [0, 0, -Math.PI / 2]), W);
+    T.add(hewn(0.13, 0.1, 5.1, 6, 0.3), xf([-2.55, top, -0.72], [0, 0, -Math.PI / 2]), W); T.add(hewn(0.095, 0.085, 4.9, 7, 0.2), xf([-2.45, top - 0.24, 1.5], [0, 0, -Math.PI / 2]), W);
     for (const s of [-1, 1]) {
       T.add(cyl(0.08, 0.075, 2.7, 9, true, 0.12, 9 + s, 5), xf([s * px, top - 0.13, -1.1], [Math.PI / 2 - 0.05, 0, 0]), W);
       // open leaf of cleft pales, swung back along the passage side
@@ -187,7 +197,7 @@ export function buildStructures(era: EraId, ter: Terrain, m: Materials): Built {
     B.add(cyl(0.13, 0.07, 0.42, 10, true, 0.45, 3, 5), xf([-px, ter.height(-px, -0.7) - 0.15, -0.7], [0.12, 0, 0.1]), { layer: LAYER.timber, tint: [0.42, 0.38, 0.33], gloss: 0.02, ev: EV.hypothesis }); // rotted stump
   }
   if (era === '1938') {
-    const t = TRENCH_1938, top = (x: number, z: number) => ter.surface(x, z), s = new Stones(EV.recorded), s2 = new Stones(EV.modern);
+    const t = TRENCH_1938, top = (x: number, z: number) => ter.surface(x, z), s = new Stones(EV.recorded, [1, 0.97, 0.92], true), s2 = new Stones(EV.modern, [0.95, 0.92, 0.88], true);
     for (const k of [0, 1] as const) addPanel(B, sectionPanel('1938', t, k, top));
     for (const side of [0, 1]) { // kerb of heavy blocks, stone core sloping back to it, upper sloping facing
       const x = side ? t.x1 : t.x0;
@@ -214,7 +224,7 @@ export function buildStructures(era: EraId, ter: Terrain, m: Materials): Built {
     blockers.push([10.4, 5.4, 1.7], [-4.9, 6.8, 1.2], [9.7, -9.8, 1.1], [-2.9, 8.9, 0.7]);
   }
   if (era === '1984') {
-    const t = TRENCH_1984, top = (x: number, z: number) => ter.surface(x, z), s = new Stones(EV.recorded), s2 = new Stones(EV.modern);
+    const t = TRENCH_1984, top = (x: number, z: number) => ter.surface(x, z), s = new Stones(EV.recorded, [1, 0.97, 0.92], true), s2 = new Stones(EV.modern, [0.95, 0.92, 0.88], true);
     for (const k of [0, 1] as const) addPanel(B, sectionPanel('1984', t, k, top));
     for (const side of [0, 1]) { // rubble raft in section, heavier towards the rear
       const x = side ? t.x1 : t.x0;
@@ -234,7 +244,7 @@ export function buildStructures(era: EraId, ter: Terrain, m: Materials): Built {
     for (const [x, z] of [[4.0, 7.9], [4.45, 8.15], [14.9, 9.2], [15.3, -8.4]]) bucket(B, xf([x, f(x, z), z], [0, x * 3, 0]), PAINT.black, 0.3);
     shovel(B, xf([11.2, f(11.2, 8.1) + 0.3, 8.2], [0.3, 0.8, 0.2])); level(B, xf([6.4, f(6.4, 11), 11], [0, 0.6, 0])); blockers.push([6.4, 11, 0.6]);
     // finds trays on a tarpaulin
-    B.add(surface(20, 14, (a, b) => { const x = 2.2 + a * 3.2, z = 9.2 + b * 2.1; return [x, f(x, z) + 0.035 + Math.abs(fbm(x * 2, z * 2, 3)) * 0.05, z]; }), null, P([0.03, 0.09, 0.06], 0.45));
+    B.add(surface(20, 14, (a, b) => { const x = 2.2 + a * 3.2, z = 9.2 + b * 2.1; return [x, f(x, z) + 0.035 + Math.abs(fbm(x * 2, z * 2, 3)) * 0.05, z]; }), null, P([0.035, 0.06, 0.045], 0.3));
     for (const [x, z] of [[3, 10], [3.6, 10.1], [4.5, 10.5]]) { const y = f(x, z) + 0.09; B.add(box(0.46, 0.012, 0.32), xf([x, y, z], [0, x, 0]), P([0.4, 0.4, 0.37], 0.4)); for (const k of [-1, 1]) { B.add(box(0.46, 0.06, 0.012), xf([x, y, z], [0, x, 0]).multiply(xf([0, 0.03, k * 0.16])), P([0.4, 0.4, 0.37], 0.4)); B.add(box(0.012, 0.06, 0.32), xf([x, y, z], [0, x, 0]).multiply(xf([k * 0.23, 0.03, 0])), P([0.4, 0.4, 0.37], 0.4)); } }
     const L = (x: number) => stringline(B, ter, [[x, t.z0 - 0.3], [x, -11], [x, -6], [x, -3], [x, 0], [x, 4], [x, t.z1 + 0.3]], 0.16); L(t.x0 - 0.3); L(t.x1 + 0.3);
     B.add(box(0.24, 0.045, 4.2), xf([17.5, ter.surface(15.7, 6.2) + 0.06, 6.2], [0, Math.PI / 2, 0]), WOOD([1.1, 0.95, 0.75]));

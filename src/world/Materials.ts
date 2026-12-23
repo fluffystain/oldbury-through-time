@@ -53,16 +53,17 @@ export class Materials {
 /** Loads the local texture set into two texture arrays, with a tinted flat fallback if a file is missing. */
 export async function loadTextures(base: string, size: number, onProgress: (f: number) => void) {
   let done = 0; const total = LAYER_FILES.length * 2 + 1, missing: string[] = [];
-  const load = (url: string) => new Promise<HTMLImageElement | null>((res) => {
-    const im = new Image(); im.onload = () => { onProgress(++done / total); res(im); }; im.onerror = () => { missing.push(url); onProgress(++done / total); res(null); }; im.src = url;
-  });
+  const load = async (url: string): Promise<ImageBitmap | null> => {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); return await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
+    catch { missing.push(url); return null; } finally { onProgress(++done / total); }
+  };
   const dir = `${base}assets/common/`;
   const [c, n, leaf] = await Promise.all([
     Promise.all(LAYER_FILES.map((f) => load(`${dir}${f}_c.webp`))), Promise.all(LAYER_FILES.map((f) => load(`${dir}${f}_n.jpg`))), load(`${dir}foliage.webp`),
   ]);
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const cx = cv.getContext('2d', { willReadFrequently: true })!;
-  const pack = (imgs: (HTMLImageElement | null)[], fb: string) => {
+  const pack = (imgs: (ImageBitmap | null)[], fb: string) => {
     const d = new Uint8Array(size * size * 4 * imgs.length);
     imgs.forEach((im, k) => {
       if (im) cx.drawImage(im, 0, 0, size, size); else { cx.fillStyle = fb; cx.fillRect(0, 0, size, size); }
@@ -74,7 +75,7 @@ export async function loadTextures(base: string, size: number, onProgress: (f: n
     return t;
   };
   const albedo = pack(c, '#8a7a5c'), normal = pack(n, '#808080');
-  let lc: HTMLCanvasElement | HTMLImageElement = cv; if (leaf) lc = leaf; else { cx.fillStyle = '#5a6a30'; cx.fillRect(0, 0, size, size); }
-  const lt = new THREE.Texture(lc); lt.flipY = false; lt.generateMipmaps = true; lt.minFilter = THREE.LinearMipmapLinearFilter; lt.magFilter = THREE.LinearFilter; lt.anisotropy = 4; lt.needsUpdate = true;
+  let lc: HTMLCanvasElement | ImageBitmap = cv; if (leaf) lc = leaf; else { cx.fillStyle = '#5a6a30'; cx.fillRect(0, 0, size, size); }
+  const lt = new THREE.Texture(lc as unknown as HTMLImageElement); lt.flipY = false; lt.generateMipmaps = true; lt.minFilter = THREE.LinearMipmapLinearFilter; lt.magFilter = THREE.LinearFilter; lt.anisotropy = 4; lt.needsUpdate = true;
   return { albedo, normal, leaf: lt, missing };
 }

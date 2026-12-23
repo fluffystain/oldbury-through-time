@@ -100,26 +100,26 @@ def litter():
 def stone():
     strata = noise(1.2, 2, 90, 1., .16); g = noise(.35, 90, 510); m = noise(1.7, 1, 60); pits = noise(1.0, 14, 120)
     h = strata * .5 + m * .55 + g * .1 - s(pits, 1.4, 2.9) * .8
-    c = mix(col(150, 128, 94) * np.ones((N, N, 1)), col(186, 166, 128), s(strata, -1.2, 1.6))
+    c = mix(col(126, 108, 82) * np.ones((N, N, 1)), col(176, 156, 122), s(strata * .6 + noise(.9, 6, 300) * .7, -1.4, 1.7))
     c = mix(c, col(150, 104, 62), s(noise(1.3, 1, 120, 1, .5), .5, 2.0) * .65)        # iron staining
     c = mix(c, col(120, 112, 96), s(m, .4, 2.2) * .55)                                # grey weathering
     c *= (1 - s(pits, 1.3, 2.8) * .3)[..., None] * (1 + g[..., None] * .075)
     li = noise(1.1, 4, 300); c = mix(c, col(164, 168, 146), s(li, 1.3, 2.0) * .45)    # lichen
-    save('stone', c, h, 1.5)
+    save('stone', c, h + noise(1.1, 12, 200) * .45, 1.5)
 
 def bark():
     w = noise(1.9, 1, 9) * 14; yy, xx = np.mgrid[0:N, 0:N]
-    r = noise(1.15, 5, 160, .2, 1.); r2 = noise(.8, 30, 400, .3, 1.)
+    r = noise(1.35, 5, 110, .24, 1.); r2 = noise(.8, 30, 400, .3, 1.)
     r = r[yy, (xx + w.astype(int)) % N]
-    crack = s(-np.abs(r), -.3, 0); h = -crack * 1.6 + r2 * .22
-    c = mix(col(104, 92, 76) * np.ones((N, N, 1)), col(136, 124, 104), s(r2, -1.2, 1.8)); c = mix(c, col(38, 31, 25), crack * .85)
+    crack = s(-np.abs(r), -.55, 0); h = -crack * 2.6 + r2 * .3
+    c = mix(col(104, 92, 76) * np.ones((N, N, 1)), col(136, 124, 104), s(r2, -1.2, 1.8)); c = mix(c, col(26, 21, 17), crack * .95)
     c = mix(c, col(94, 104, 62), s(noise(1.0, 1, 200), .5, 2.2) * .4)                    # algae
     save('bark', c, h, 1.6)
 
 def timber():
     yy, xx = np.mgrid[0:N, 0:N]; w = (noise(1.9, 1, 12, 1, .5) * 22).astype(int)
-    g = noise(1.1, 6, 400, .035, 1.)[yy, (xx + w) % N]; k = noise(.9, 20, 300, .05, 1.); ch = s(noise(1.1, 5, 60, .06, 1.), 1.5, 2.1)
-    c = mix(col(104, 84, 62) * np.ones((N, N, 1)), col(150, 128, 98), s(g, -1.4, 1.6)); c = mix(c, col(116, 112, 104), s(noise(1.1, 1, 200, .3, 1), -.6, 2.2) * .5)
+    g = noise(1.1, 6, 400, .035, 1.)[yy, (xx + w) % N]; k = noise(.9, 20, 300, .05, 1.); ch = s(noise(1.1, 5, 60, .06, 1.), 1.15, 1.8)
+    c = mix(col(70, 55, 40) * np.ones((N, N, 1)), col(166, 144, 112), s(g, -1.7, 1.7)); c = mix(c, col(116, 112, 104), s(noise(1.1, 1, 200, .3, 1), -.6, 2.2) * .5)
     c *= (1 - ch * .72)[..., None] * (1 + k[..., None] * .06)
     save('timber', c, g * .4 + k * .15 - ch * 2.2, 1.2)
 

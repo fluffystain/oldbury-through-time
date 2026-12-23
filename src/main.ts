@@ -51,10 +51,10 @@ async function start() {
 
   const open = (a: Artifact) => {
     lastFocus = document.activeElement as HTMLElement; state.selected = a.id; insp.show(a, state.calm); input.stop(); const c = cls.find((k) => k.key === a.evidenceClass)!;
-    $('iBody').innerHTML = `<h2 id="iTitle">${esc(a.title)}</h2><p class="when">${esc(a.date)}</p><p class="cls k${c.id}">${c.icon} ${esc(a.kind)}</p><p>${esc(a.description)}</p><dl><dt>Not known</dt><dd>${esc(a.unknown)}</dd><dt>Material</dt><dd>${esc(a.material)}</dd><dt>Size</dt><dd>${esc(a.size)}</dd><dt>Placing</dt><dd>Illustrative. This is not a findspot.</dd><dt>Sources</dt><dd>${a.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</dd></dl>`;
-    $('inspect').hidden = false; $('markers').hidden = true; closePanels(); document.querySelector('#inspect article')!.scrollTop = 0; $('iClose').focus();
+    $('iBody').innerHTML = `<h2 id="iTitle">${esc(a.title)}</h2><p class="when">Shown in: ${esc(info(a.era).label)}<br>Date: ${esc(a.date)}</p><p class="cls k${c.id}">${c.icon} ${esc(a.kind)}</p><p>${esc(a.description)}</p><dl><dt>Not known</dt><dd>${esc(a.unknown)}</dd><dt>Material</dt><dd>${esc(a.material)}</dd><dt>Size</dt><dd>${esc(a.size)}</dd><dt>Placing</dt><dd>Illustrative. This is not a findspot.</dd><dt>Sources</dt><dd>${a.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</dd></dl>`;
+    document.body.classList.add('inspecting'); $('inspect').hidden = false; $('markers').hidden = true; closePanels(); document.querySelector('#inspect article')!.scrollTop = 0; $('iClose').focus();
   };
-  const close = () => { if (!insp.open) return; insp.clear(); state.selected = null; $('inspect').hidden = true; $('markers').hidden = false; (lastFocus && lastFocus.isConnected && !lastFocus.hidden ? lastFocus : canvas).focus(); };
+  const close = () => { if (!insp.open) return; insp.clear(); state.selected = null; document.body.classList.remove('inspecting'); $('inspect').hidden = true; $('markers').hidden = false; (lastFocus && lastFocus.isConnected && !lastFocus.hidden ? lastFocus : canvas).focus(); };
   const hot = new HotspotManager(w, $('markers'), open, icon);
 
   const list = () => {

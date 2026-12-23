@@ -47,5 +47,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 }
 @media(pointer:coarse){#stick{display:block}}@media(max-width:760px){#stick{bottom:calc(126px + var(--sa-b));left:12px}body.sheet #stick{display:none}}
 @media(max-height:520px){#card{max-height:calc(100vh - 20px);width:270px;right:auto}#card .site,#cardMore span{display:none}#eraConf{display:none}#dock{grid-auto-flow:column;justify-content:center;bottom:8px}.seg{width:auto}.seg button{padding:0 9px;min-height:44px}#stick{bottom:66px}#tools{top:8px;bottom:auto;flex-direction:row;right:8px}.panel{top:72px;bottom:66px;left:auto;right:8px;width:300px;max-height:none}#inspect{grid-template:none/minmax(0,1fr) 46vw}}
+body.inspecting :is(#card,#tools,#dock,#stick,#legend,.panel){display:none!important}
 body.calm *,body.calm *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

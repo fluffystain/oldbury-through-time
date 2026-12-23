@@ -6,6 +6,7 @@
 export const COMMON = /* glsl */ `
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 precision highp sampler2DArray;
 uniform vec3 uSun, uSunCol, uSkyCol, uGroundCol, uFogCol, uFogSun;
 uniform float uFog, uExposure, uMono, uFilm, uSat, uEvidence, uTime, uWind, uShadowOn;
@@ -60,7 +61,7 @@ vec3 evidence(vec3 c, vec3 wp, float cls){
   float g = dot(c, vec3(.3,.59,.11)); vec3 t; float p = 0.;
   float dg = wp.x+wp.y*1.3+wp.z;
   if(cls<1.5){ t = vec3(.10,.62,.28); p = 0.; }
-  else if(cls<2.5){ t = vec3(1.,.55,.05); p = step(.78,fract(dg*2.)); }
+  else if(cls<2.5){ t = vec3(1.,.4,.02); p = step(.78,fract(dg*2.)); }
   else if(cls<3.5){ t = vec3(.55,.22,.95); p = max(step(.8,fract(dg*3.)), step(.8,fract((wp.x-wp.y*1.3-wp.z)*3.))); }
   else { t = vec3(.55,.58,.62); p = step(.62,fract(wp.y*5.)); }
   return mix(c, t*(g*1.7+.05)*(1.-p*.5), uEvidence*.8);
@@ -135,7 +136,7 @@ void main(){
     }
   } else { float s = hash(floor(vL.xy*400.)+floor(vL.z*400.)); alb = vec3(.96+.06*s); }
   alb *= vT.rgb; n = normalize(mat3(modelMatrix)*n); nn = normalize(mat3(modelMatrix)*nn);
-  float moss = uMoss*smoothstep(.35,.8,n.y+(fb(vW.xz*3.+vW.y)-.5)*1.1)*step(2.5,L)*step(L,4.5);
+  float moss = uMoss*smoothstep(.35,.8,n.y+(fb(vW.xz*3.+vW.y)-.5)*1.1)*step(2.5,L)*step(L,4.5)*(1.-vM.w);
   alb = mix(alb, vec3(.075,.10,.028)*(.6+h), moss*.75);
   float ao = mix(.45,1.,h)*vT.a/max(vT.a,.0001);
   float sh = uInspect>.5 ? 1. : shadowAt(vW,n);
@@ -182,6 +183,7 @@ void main(){
   vec3 alb = g*w.x+l*w.y+s*w.z, t = ng*w.x+nl*w.y+ns*w.z; float h = t.z;
   vec3 nn = normalize(n + vec3((t.x*2.-1.),0.,-(t.y*2.-1.))*(w.x*.5+w.y*.9+w.z*.8+w.w));
   if(w.w > .01){ vec3 a,b; float hh; triplanar(vL,n,3.,.5,a,b,hh); alb += a*w.w*.9; nn = normalize(mix(nn,b,w.w)); h = mix(h,hh,w.w); }
+  if(n.y < .72){ vec3 a,b; float hh; triplanar(vL,n,0.,.55,a,b,hh); float k = smoothstep(.72,.45,n.y); alb = mix(alb,a*uSoilTint*.92,k); nn = normalize(mix(nn,b,k)); h = mix(h,hh,k); } /* cut faces */
   if(uFarFields>0.){                                                                     /* distant Weald: woods and fields */
     vec2 c = p*.0042; vec2 id = floor(c+.35*vec2(fb(c*1.3),fb(c*1.3+5.))); float k = hash(id);
     vec3 field = mix(vec3(.13,.15,.055), vec3(.27,.23,.11), step(.6,k)); field = mix(field, vec3(.17,.13,.085), step(.86,k));
@@ -227,7 +229,7 @@ void main(){ if(texture(uLeaf,vUv).a < .45) discard; o = packD(gl_FragCoord.z); 
 
 /* ---------- grass: one instanced patch that wraps round the visitor ---------- */
 export const GRASS_VS = /* glsl */ `
-precision highp float; precision highp int;
+precision highp float; precision highp int; precision highp sampler2D;
 uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform vec3 uEye; uniform float uTime, uWind, uSpan, uBlade;
 uniform sampler2D uField; uniform vec4 uFieldBox; /* minx, minz, sizex, sizez */
 in vec3 position; in vec2 uv; in vec3 seed; /* seed: cell x, cell z, random */
@@ -254,7 +256,7 @@ export const GRASS_FS = COMMON + LIGHTING + /* glsl */ `
 uniform vec3 uGrassTint; in vec3 vW, vN; in vec2 vC; in float vD; out vec4 o;
 void main(){
   float dry = floor(vC.y)/8., k = fract(vC.y);
-  vec3 gr = mix(vec3(.045,.075,.013), vec3(.12,.15,.035), vD), st = mix(vec3(.24,.18,.08), vec3(.36,.28,.14), vD);
+  vec3 gr = mix(vec3(.036,.056,.016), vec3(.088,.105,.034), vD), st = mix(vec3(.17,.135,.06), vec3(.31,.25,.12), vD);
   vec3 alb = mix(gr, st, step(k, dry*1.15)*.9+.06)*uGrassTint*mix(.42,1.2,vC.x);
   vec3 c = light(alb, normalize(vN), vW, mix(.4,1.,vC.x), .15, .75, shadowAt(vW,vec3(0,1,0)));
   o = finish(fogged(c,vW));

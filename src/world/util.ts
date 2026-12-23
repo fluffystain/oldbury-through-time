@@ -66,6 +66,8 @@ export interface Surf {
   /** >0: triplanar repeats per metre. 0: use uv */
   tri?: number;
   ev?: number;
+  /** freshly dug or cut: carries no moss */
+  clean?: boolean;
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -106,7 +108,7 @@ export class Builder {
       }
       this.p.push(x, y, z); this.n.push(a, b, d);
       this.t.push(c[0], c[1], c[2], s.gloss ?? 0.1);
-      this.m.push(s.layer, s.tri ?? 0, s.ev ?? 0, 0);
+      this.m.push(s.layer, s.tri ?? 0, s.ev ?? 0, s.clean ? 1 : 0);
     }
     for (const u of sh.uv) this.uv.push(u);
     for (const q of sh.i) this.i.push(q + base);
@@ -151,6 +153,16 @@ export function flat(s: Shape): Shape {
     o.uv.push(s.uv[q * 2], s.uv[q * 2 + 1]);
   }
   return smoothNormals(o);
+}
+/** Averages normals only across faces closer than `deg`, keeping broken arrises crisp */
+export function creased(s: Shape, deg = 32): Shape {
+  const f = flat(s), c = Math.cos((deg * Math.PI) / 180), at = new Map<string, number[]>(), key = (k: number) => `${f.p[k * 3].toFixed(4)},${f.p[k * 3 + 1].toFixed(4)},${f.p[k * 3 + 2].toFixed(4)}`, n = f.n.slice();
+  for (let k = 0; k < f.i.length; k++) { const q = key(k); (at.get(q) ?? at.set(q, []).get(q)!).push(k); }
+  for (const l of at.values()) for (const a of l) {
+    let x = 0, y = 0, z = 0; for (const b of l) if (f.n[a * 3] * f.n[b * 3] + f.n[a * 3 + 1] * f.n[b * 3 + 1] + f.n[a * 3 + 2] * f.n[b * 3 + 2] > c) { x += f.n[b * 3]; y += f.n[b * 3 + 1]; z += f.n[b * 3 + 2]; }
+    const m = Math.hypot(x, y, z) || 1; n[a * 3] = x / m; n[a * 3 + 1] = y / m; n[a * 3 + 2] = z / m;
+  }
+  f.n = n; return f;
 }
 /** (nu+1)*(nv+1) surface from f(u,v) -> point; uv scaled by su, sv */
 export function surface(nu: number, nv: number, f: (u: number, v: number) => V3, su = 1, sv = 1, flip = false): Shape {
@@ -217,21 +229,21 @@ export function stoneShape(seed: number, blocky = 0.8, n = 6, rough = 0.09): Sha
   const s: Shape = { p: [], n: [], uv: [], i: [] }, idx = new Map<string, number>(), r = rng(seed * 7919 + 3);
   const cut: V3[] = []; // random planes chop corners for broken faces
   const cd: number[] = [];
-  for (let k = 0; k < 7; k++) {
+  for (let k = 0; k < 11; k++) {
     const v: V3 = [r() * 2 - 1, (r() * 2 - 1) * 0.8, r() * 2 - 1], l = Math.hypot(...v) || 1;
-    cut.push([v[0] / l, v[1] / l, v[2] / l]); cd.push(lerp(0.44, 0.62, r()));
+    cut.push([v[0] / l, v[1] / l, v[2] / l]); cd.push(lerp(0.47, 0.64, r()));
   }
   const vert = (x: number, y: number, z: number) => {
     const key = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`, f = idx.get(key);
     if (f !== undefined) return f;
     const l = Math.hypot(x, y, z), c = 0.5 / l; // blend cube with sphere to round the edges
-    const round = lerp(0.72, 0.14, blocky);
+    const round = lerp(0.6, 0.03, blocky);
     let X = lerp(x, x * c * 1.12, round), Y = lerp(y, y * c * 1.12, round), Z = lerp(z, z * c * 1.12, round);
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 11; k++) {
       const d = X * cut[k][0] + Y * cut[k][1] + Z * cut[k][2] - cd[k];
       if (d > 0) { X -= cut[k][0] * d; Y -= cut[k][1] * d; Z -= cut[k][2] * d; }
     }
-    const q = 1 + (fbm(X * 2.3 + seed * 3.7 + Z * 1.9, Y * 3.1 + Z * 2.1 + seed, 3)) * rough * 2;
+    const q = 1 + (fbm(X * 2.3 + seed * 3.7 + Z * 1.9, Y * 3.1 + Z * 2.1 + seed, 3)) * rough * 1.5;
     const id = s.p.length / 3; s.p.push(X * q, Y * q, Z * q); s.uv.push(X, Y); idx.set(key, id); return id;
   };
   for (let f = 0; f < 6; f++) for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
@@ -242,5 +254,5 @@ export function stoneShape(seed: number, blocky = 0.8, n = 6, rough = 0.09): Sha
     const A = at(a, b), B = at(a + 1, b), C = at(a + 1, b + 1), D = at(a, b + 1);
     s.i.push(A, B, C, A, C, D);
   }
-  return smoothNormals(s);
+  return blocky > 0.1 ? creased(s, 30) : smoothNormals(s);
 }
