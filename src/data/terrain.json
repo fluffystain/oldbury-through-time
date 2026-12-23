@@ -1,0 +1,11 @@
+{
+  "source": "procedural",
+  "label": "Illustrative ground surface. Not surveyed and not lidar.",
+  "heightmap": null,
+  "axes": "Y up, metres. World +X east, -Z north. The site group is turned so its -z axis (outward through the gate) faces north-east.",
+  "outwardBearingDeg": 45,
+  "outwardBearingStatus": "nominal, from the name 'north-east gate'; not surveyed",
+  "crs": "EPSG:27700 + ODN (once surveyed data is supplied)",
+  "monumentReference": { "easting": 558165, "northing": 156303, "note": "Whole-monument centre from Historic England 1007458. This is not the gate." },
+  "gateOriginBNG": null
+}

@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "typeRoots": [], "types": [], "paths": { "three": ["./tests/standin/three.ts"] } } }

@@ -1,0 +1,5 @@
+[
+  { "id": "exterior", "label": "Exterior", "long": "Exterior approach", "pos": [2.6, -27.5], "look": [-0.4, 0.5, 0] },
+  { "id": "gate", "label": "Gate", "long": "Gate passage", "pos": [0.35, -8.6], "look": [-0.25, 0.9, 6] },
+  { "id": "interior", "label": "Interior", "long": "Interior, looking back", "pos": [1.6, 19.5], "look": [0.8, 0.9, 0] }
+]

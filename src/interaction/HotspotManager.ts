@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+import data from '../data/artifacts.json';
+import { buildModel } from '../world/Models';
+import type { EraScene } from '../world/EraManager';
+import type { EraId } from '../world/Terrain';
+import { Builder, LAYER, lathe, stoneShape, xf } from '../world/util';
+import type { World } from '../world/World';
+
+export interface Artifact { id: string; era: EraId; title: string; date: string; evidenceClass: string; kind: string; description: string; material: string; unknown: string; sources: { label: string; url: string }[]; model: string; position: [number, number, number]; radius: number; views: string[]; size: string; placedInScene: boolean; rotation: number }
+export const ARTIFACTS = data.items as unknown as Artifact[];
+interface Spot { a: Artifact; p: THREE.Vector3; mesh: THREE.Mesh; el: HTMLButtonElement; seen: boolean; d: number }
+
+/** Real colliders plus accessible on-screen markers. Only the current era's objects exist in either. */
+export class HotspotManager {
+  spots: Spot[] = []; private colliders = new THREE.Group(); private props: THREE.Group | null = null; private ray = new THREE.Raycaster(); private hover: Spot | null = null;
+  private ball: THREE.BufferGeometry; private tick = 0;
+  constructor(private w: World, private layer: HTMLElement, private pick: (a: Artifact) => void, private icon: (cls: string) => string) {
+    const s = lathe(Array.from({ length: 9 }, (_, k) => [Math.sin((k / 8) * Math.PI), -Math.cos((k / 8) * Math.PI)] as [number, number]), 0, Math.PI * 2, 14); this.ball = new THREE.BufferGeometry();
+    this.ball.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); this.ball.setIndex(s.i);
+    this.colliders.rotation.copy(w.site.rotation);
+  }
+  setEra(e: EraScene) {
+    this.spots.forEach((s) => s.el.remove()); this.colliders.clear(); this.hover = null;
+    if (this.props) { this.props.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.props.removeFromParent(); }
+    this.props = new THREE.Group(); const T = e.terrain, slabs = new Builder();
+    this.spots = ARTIFACTS.filter((a) => a.era === e.id).map((a) => {
+      const [x, z, up] = a.position, y = T.height(x, z);
+      if (a.placedInScene) { // representative finds rest on a low slab so nobody mistakes the spot for a findspot
+        const small = a.model !== 'report' && a.model !== 'photo', kit = a.model === 'kit-1984', lift = small ? (kit ? 0.06 : 0.2) : 0.69;
+        if (small && !kit) slabs.add(stoneShape(41 + a.id.length, 0.88, 7, 0.07), xf([x, y + 0.07, z], [0.02, a.rotation + 0.4, 0.02], [a.radius * 2.5, 0.26, a.radius * 2]), { layer: LAYER.stone, tri: 1.1, gloss: 0.05 });
+        const me = new THREE.Mesh(buildModel(a.model, T, null), this.w.m.obj); me.position.set(x, y + lift + (a.model === 'slingstone' ? 0.015 : 0), z); me.rotation.y = a.rotation;
+        if (a.model.endsWith('sherd')) { me.rotation.x = -1.25; me.position.y += -0.075; me.position.z += 0.05; } me.userData.depth = this.w.m.depthObj; this.props!.add(me);
+      }
+      const mesh = new THREE.Mesh(this.ball); mesh.position.set(x, y + up, z); mesh.scale.setScalar(a.radius); mesh.userData.id = a.id; this.colliders.add(mesh);
+      const el = document.createElement('button'); el.type = 'button'; el.className = `marker ${a.evidenceClass}`; el.dataset.id = a.id; el.innerHTML = `<i aria-hidden="true">${this.icon(a.evidenceClass)}</i><span></span>`; el.lastElementChild!.textContent = a.title; el.setAttribute('aria-label', `Inspect: ${a.title}`); el.hidden = true;
+      el.addEventListener('click', () => this.pick(a)); this.layer.appendChild(el);
+      return { a, p: new THREE.Vector3(x, y + up, z), mesh, el, seen: false, d: 0 };
+    });
+    if (!slabs.empty) { const g = new THREE.Mesh(slabs.geometry(), this.w.m.obj); g.userData.depth = this.w.m.depthObj; this.props.add(g); }
+    e.group.add(this.props); this.colliders.updateMatrixWorld(true);
+  }
+  /** march from the eye to the target: anything lying behind the ground cannot be selected */
+  private clear(p: THREE.Vector3, r: number): boolean {
+    const [x, y, z] = this.w.walker.eye, T = this.w.current.terrain, d = Math.hypot(p.x - x, p.y - y, p.z - z), n = Math.ceil(d / 0.35), end = 1 - Math.min(0.9, (r + 0.25) / d);
+    for (let k = 1; k < n; k++) { const t = k / n; if (t > end) break; if (T.height(x + (p.x - x) * t, z + (p.z - z) * t) > y + (p.y - y) * t) return false; }
+    return true;
+  }
+  visible(): Artifact[] { return this.spots.filter((s) => s.seen).map((s) => s.a); }
+  update(force = false) {
+    const cam = this.w.camera, W = window.innerWidth, H = window.innerHeight, v = new THREE.Vector3(), slow = force || this.tick++ % 6 === 0; let changed = false; const used: [number, number][] = [];
+    for (const s of this.spots) {
+      v.copy(s.p).applyQuaternion(this.w.site.quaternion); s.d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96 && s.d < 46;
+      if (slow || !on) { const q = on && (!this.w.current.timber || s.a.model !== 'timber' || this.w.timberOn) && this.clear(s.p, s.a.radius); if (q !== s.seen) { s.seen = q; changed = true; } }
+      if (s.seen) { const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; s.el.dataset.x = x.toFixed(0); s.el.dataset.y = y.toFixed(0); s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+    }
+    for (const s of [...this.spots].sort((a, b) => a.d - b.d)) { const x = +(s.el.dataset.x ?? 0), y = +(s.el.dataset.y ?? 0), show = s.seen && y > 96 && y < H - 120 && !used.some(([a, b]) => Math.hypot(a - x, b - y) < 46); if (show) used.push([x, y]); if (s.el.hidden === show) s.el.hidden = !show; s.el.classList.toggle('flip', x > W - 190); }
+    return changed;
+  }
+  private cast(x: number, y: number) { const c = new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1); this.ray.setFromCamera(c, this.w.camera); }
+  at(x: number, y: number): Spot | null {
+    this.cast(x, y); for (const h of this.ray.intersectObjects(this.colliders.children, false)) { const s = this.spots.find((q) => q.mesh === h.object)!; if (s.seen) return s; } return null;
+  }
+  setHover(x: number, y: number): boolean { const s = this.at(x, y); if (s !== this.hover) { this.hover?.el.classList.remove('hot'); s?.el.classList.add('hot'); this.hover = s; } return !!s; }
+  /** where a screen point meets the ground, in site metres */
+  ground(x: number, y: number): [number, number] | null {
+    this.cast(x, y); const inv = this.w.site.quaternion.clone().invert(), o = this.ray.ray.origin.clone().applyQuaternion(inv), d = this.ray.ray.direction.clone().applyQuaternion(inv), T = this.w.current.terrain;
+    for (let t = 0.5; t < 45; t += 0.2) { const X = o.x + d.x * t, Z = o.z + d.z * t; if (T.height(X, Z) > o.y + d.y * t) return [X, Z]; } return null;
+  }
+}

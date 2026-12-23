@@ -1,0 +1,676 @@
+{
+ "schemaVersion": 2,
+ "note": "Based on the supplied artefact-seed.json, reviewed against the linked reports on 23 December 2026. All placements are illustrative. No accession numbers are assigned.",
+ "items": [
+  {
+   "id": "present-rampart",
+   "era": "present",
+   "title": "Surviving earthwork",
+   "date": "Built in the late Iron Age; seen as it is now",
+   "evidenceClass": "recorded",
+   "kind": "Recorded feature",
+   "description": "The bank still shows as a low, rounded ridge. Historic England describes it as about 10 m wide and up to 1 m above the interior, with the ditch about 3 m below its crest.",
+   "material": "Sand, sandstone rubble, woodland soil",
+   "unknown": "This surface is a hand-built approximation of the published description. It is not surveyed.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "bank",
+   "position": [
+    6.5,
+    -0.6,
+    0.5
+   ],
+   "radius": 1.8,
+   "views": [
+    "exterior",
+    "gate",
+    "interior"
+   ],
+   "size": "Model slice about 6.5 m wide",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "present-sandstone",
+   "era": "present",
+   "title": "Sandstone outcrop",
+   "date": "Lower Greensand bedrock",
+   "evidenceClass": "recorded",
+   "kind": "Recorded material, illustrative mesh",
+   "description": "Oldbury stands on Lower Greensand. Rough local sandstone gave the builders their facing and rubble.",
+   "material": "Lower Greensand sandstone",
+   "unknown": "This outcrop is invented to show the rock. It is not a scan of a particular exposure.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "outcrop",
+   "position": [
+    -7.8,
+    -15.4,
+    0.7
+   ],
+   "radius": 1.7,
+   "views": [
+    "exterior",
+    "gate"
+   ],
+   "size": "About 4 m across in the scene",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "present-gate-alignment",
+   "era": "present",
+   "title": "North-eastern entrance",
+   "date": "Late Iron Age gateway",
+   "evidenceClass": "recorded",
+   "kind": "Recorded feature, approximate position",
+   "description": "A gap in the bank marks one of at least two original entrances. The other recorded one is on the south side.",
+   "material": "Earthwork",
+   "unknown": "The exact surveyed position. The six-figure reference published for the site is the centre of the whole monument, not this gate.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "gate-block",
+   "position": [
+    0,
+    -0.7,
+    0.9
+   ],
+   "radius": 1.6,
+   "views": [
+    "exterior",
+    "gate",
+    "interior"
+   ],
+   "size": "Model covers 16 × 20 m",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "iron-age-revetment",
+   "era": "iron-age",
+   "title": "Stone-facing reconstruction",
+   "date": "2nd to 1st century BC (contested)",
+   "evidenceClass": "reconstruction",
+   "kind": "Evidence-based reconstruction",
+   "description": "Excavation found a stone revetment on the front of the bank. The 1984 team argued that loose sand at the front would have needed facing early on.",
+   "material": "Local sandstone, dry-laid",
+   "unknown": "Original height, how far it ran and how neat it was. The wall here is about 1.6 m high for illustration.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "revetment",
+   "position": [
+    5,
+    -4.3,
+    0.8
+   ],
+   "radius": 1.7,
+   "views": [
+    "exterior",
+    "gate"
+   ],
+   "size": "3 m length shown",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "iron-age-gate",
+   "era": "iron-age",
+   "title": "Timber gate",
+   "date": "Illustrative, about 100 BC",
+   "evidenceClass": "hypothesis",
+   "kind": "Hypothesis built on recorded post sockets",
+   "description": "In 1938 two gate-post sockets were recorded 14 ft (4.27 m) apart. The north-western one was the larger and had held a squared timber. Everything above ground here is a guess.",
+   "material": "Oak assumed",
+   "unknown": "Height, lintel, gate leaves and rear posts are all conjecture. Use Settings to hide the timber.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "timber",
+   "position": [
+    -2.1,
+    -0.7,
+    1.9
+   ],
+   "radius": 0.75,
+   "views": [
+    "exterior",
+    "gate",
+    "interior"
+   ],
+   "size": "Sockets 4.27 m apart; height invented",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "iron-age-pottery",
+   "era": "iron-age",
+   "title": "Iron Age pottery",
+   "date": "Late Iron Age",
+   "evidenceClass": "hypothesis",
+   "kind": "Representative model, not a real find",
+   "description": "Pottery was recovered from the hillfort, including a large group from the 1938 work on the rampart and outwork.",
+   "material": "Coarse, gritted, hand-made ware",
+   "unknown": "This sherd copies no catalogued vessel. Its shape and placement are illustrative.",
+   "sources": [
+    {
+     "label": "Kent Historic Environment Record MKE247",
+     "url": "https://heritage.kent.gov.uk/Monument/mke247"
+    },
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "iron-sherd",
+   "position": [
+    1.62,
+    -5.3,
+    0.3
+   ],
+   "radius": 0.24,
+   "views": [
+    "gate"
+   ],
+   "size": "About 13 cm across",
+   "placedInScene": true,
+   "rotation": 0.6,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "iron-age-quern",
+   "era": "iron-age",
+   "title": "Quern fragment",
+   "date": "Late Iron Age",
+   "evidenceClass": "hypothesis",
+   "kind": "Representative model, not a real find",
+   "description": "Querns were used to grind grain. The 1938 report describes a piece of rotary quern in Niedermendig lava, reused in the stone facing near the crest.",
+   "material": "Dark vesicular lava",
+   "unknown": "The size, wear and shape of the actual fragment are not reproduced here.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    },
+    {
+     "label": "Kent Historic Environment Record MKE247",
+     "url": "https://heritage.kent.gov.uk/Monument/mke247"
+    }
+   ],
+   "model": "quern",
+   "position": [
+    3.4,
+    14.2,
+    0.3
+   ],
+   "radius": 0.34,
+   "views": [
+    "interior"
+   ],
+   "size": "About 20 cm radius",
+   "placedInScene": true,
+   "rotation": 1.4,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "iron-age-slingstone",
+   "era": "iron-age",
+   "title": "Rounded slingstone",
+   "date": "Late Iron Age",
+   "evidenceClass": "hypothesis",
+   "kind": "Representative model, not a real find",
+   "description": "More than forty slingstones lay on the forward slope of the inner rampart in a 12 ft stretch. Thirty-seven of them averaged just under 3 oz (about 85 g).",
+   "material": "Water-rounded pebble",
+   "unknown": "No individual stone is copied, and whether they were ever used here is unknown.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "slingstone",
+   "position": [
+    -1.75,
+    -5.6,
+    0.28
+   ],
+   "radius": 0.2,
+   "views": [
+    "gate",
+    "exterior"
+   ],
+   "size": "About 5 cm long",
+   "placedInScene": true,
+   "rotation": 0.3,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "roman-sherd",
+   "era": "roman",
+   "title": "Roman-period pottery",
+   "date": "1st to 3rd century AD",
+   "evidenceClass": "hypothesis",
+   "kind": "Representative model, not a real find",
+   "description": "In 1984 two Roman sherds, of the 2nd and 3rd centuries, came from high in the bank. More came from pits beyond the ditch.",
+   "material": "Oxidised red ware",
+   "unknown": "The model is generic. The real sherds are not illustrated here.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Thompson 1986, Antiquaries Journal 66 (abstract; full text may need access)",
+     "url": "https://doi.org/10.1017/S0003581500028080"
+    }
+   ],
+   "model": "roman-sherd",
+   "position": [
+    1.7,
+    -5.5,
+    0.3
+   ],
+   "radius": 0.24,
+   "views": [
+    "gate"
+   ],
+   "size": "About 13 cm across",
+   "placedInScene": true,
+   "rotation": -0.4,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "roman-stone",
+   "era": "roman",
+   "title": "Possible stone removal",
+   "date": "Broad Roman period",
+   "evidenceClass": "hypothesis",
+   "kind": "Interpretation",
+   "description": "The excavators suggested that Roman finds in the bank and in deep pits outside the ditch could mean quarrying or robbing of the old defences.",
+   "material": "Local sandstone",
+   "unknown": "Whether stone was taken from this spot. The gaps in the wall and the pulled blocks are illustrative.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Thompson 1986, Antiquaries Journal 66 (abstract; full text may need access)",
+     "url": "https://doi.org/10.1017/S0003581500028080"
+    }
+   ],
+   "model": "robbed",
+   "position": [
+    3.8,
+    -6.95,
+    0.35
+   ],
+   "radius": 0.95,
+   "views": [
+    "exterior",
+    "gate"
+   ],
+   "size": "3 m length shown",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "roman-bank",
+   "era": "roman",
+   "title": "Weathered earthwork",
+   "date": "Broad Roman period",
+   "evidenceClass": "hypothesis",
+   "kind": "Interpretation",
+   "description": "With nobody maintaining it, sand would wash from the bank, facing stones would fall and scrub would spread.",
+   "material": "Sand, sandstone rubble, turf",
+   "unknown": "No measured Roman-period surface exists. This profile is a midpoint between the other models.",
+   "sources": [
+    {
+     "label": "Thompson 1986, Antiquaries Journal 66 (abstract; full text may need access)",
+     "url": "https://doi.org/10.1017/S0003581500028080"
+    },
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "bank",
+   "position": [
+    -7,
+    -0.8,
+    1.2
+   ],
+   "radius": 1.9,
+   "views": [
+    "exterior",
+    "interior",
+    "gate"
+   ],
+   "size": "Model slice about 6.5 m wide",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1938-section",
+   "era": "1938",
+   "title": "1938 rampart section",
+   "date": "Dug 1938",
+   "evidenceClass": "recorded",
+   "kind": "Recorded section, simplified",
+   "description": "The bank had a stone core sloping back to a kerb of heavy blocks, with sand against its front. It survived about 1.2 m high here. Ward-Perkins read a second, later phase in it; the 1984 team saw one period.",
+   "material": "Brown sandy earth, sandstone, old ground surface",
+   "unknown": "Exact layer boundaries. Figure 6 in the report is the authority; the bands here follow its text.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    },
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "section-1938",
+   "position": [
+    6,
+    2.2,
+    0.7
+   ],
+   "radius": 1.5,
+   "views": [
+    "interior",
+    "gate"
+   ],
+   "size": "Slice about 20 m long",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1938-gate",
+   "era": "1938",
+   "title": "Gate-post sockets",
+   "date": "Late Iron Age features, found in 1938",
+   "evidenceClass": "recorded",
+   "kind": "Recorded feature, approximate model",
+   "description": "Two sockets lay 14 ft (4.27 m) apart with none in the centre. The north-western was the more massive. The road into the gate had been worn at least 2 ft down.",
+   "material": "Post sockets with stones around them",
+   "unknown": "Socket depth was not found in the text consulted. The depths and stones here are illustrative.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "socket",
+   "position": [
+    -2.1,
+    -0.7,
+    0.1
+   ],
+   "radius": 0.8,
+   "views": [
+    "gate",
+    "interior",
+    "exterior"
+   ],
+   "size": "Sockets 4.27 m apart",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1938-plan",
+   "era": "1938",
+   "title": "Excavation plan and report",
+   "date": "Published 1939",
+   "evidenceClass": "recorded",
+   "kind": "Documentary reference",
+   "description": "Open the original report for Figure 1 (site plan), Figure 5 (gate) and Figure 6 (sections). No drawing is copied here.",
+   "material": "Printed report",
+   "unknown": "How the published plan lines up with modern mapping. It has not been georeferenced for this model.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "report",
+   "position": [
+    3.15,
+    10.35,
+    0.8
+   ],
+   "radius": 0.3,
+   "views": [
+    "interior"
+   ],
+   "size": "Generic book model",
+   "placedInScene": true,
+   "rotation": 0.3,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1938-photo",
+   "era": "1938",
+   "title": "Aerial photograph",
+   "date": "15 October 1938",
+   "evidenceClass": "recorded",
+   "kind": "Documentary reference",
+   "description": "A real aerial view of Oldbury Camp and Styants Wood survives as EPW059406. Follow the link to see it on the archive’s own site.",
+   "material": "Photographic print",
+   "unknown": "The blank print here is a stand-in. The photograph is not reproduced because its reuse has not been cleared.",
+   "sources": [
+    {
+     "label": "Britain From Above EPW059406",
+     "url": "https://britainfromabove.org.uk/image/EPW059406"
+    }
+   ],
+   "model": "photo",
+   "position": [
+    3.65,
+    10.5,
+    0.8
+   ],
+   "radius": 0.3,
+   "views": [
+    "interior"
+   ],
+   "size": "Generic print model",
+   "placedInScene": true,
+   "rotation": -0.25,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1938-rod",
+   "era": "1938",
+   "title": "Survey rod and trowel",
+   "date": "1930s style",
+   "evidenceClass": "modern",
+   "kind": "Representative equipment",
+   "description": "Striped rods give scale in excavation photographs. Bands of a known length let readers judge size.",
+   "material": "Painted wood, steel",
+   "unknown": "These are period-style props. They are not the tools used at Oldbury.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "survey-1938",
+   "position": [
+    5.35,
+    0.2,
+    1.1
+   ],
+   "radius": 0.42,
+   "views": [
+    "interior",
+    "gate"
+   ],
+   "size": "Half-metre of a 2 m rod shown",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1984-section",
+   "era": "1984",
+   "title": "1984 defensive section",
+   "date": "27 July to 16 August 1984",
+   "evidenceClass": "recorded",
+   "kind": "Recorded section, simplified",
+   "description": "The main trench was 3 m wide and 24 m long, 11.5 m south of the 1938 section. The bank stood 2.7 m high: sand at the front, heavy rubble at the back. The ditch was cut 2.4 m into sandstone, with a flat bed.",
+   "material": "Sand, sandstone rubble, greyish old surface with charcoal",
+   "unknown": "The surveyed corners of the trench. 2.7 m is what survived in 1984, not the ancient height.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Thompson 1986, Antiquaries Journal 66 (abstract; full text may need access)",
+     "url": "https://doi.org/10.1017/S0003581500028080"
+    }
+   ],
+   "model": "section-1984",
+   "position": [
+    17.5,
+    -0.6,
+    1.5
+   ],
+   "radius": 2,
+   "views": [
+    "exterior",
+    "interior"
+   ],
+   "size": "Slice about 21 m long",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1984-revetment",
+   "era": "1984",
+   "title": "Exposed sandstone raft and kerb",
+   "date": "Late Iron Age construction, exposed 1984",
+   "evidenceClass": "reconstruction",
+   "kind": "Evidence-based reconstruction",
+   "description": "The bank sat on a raft of sandstone rubble with a kerb along its rear edge. A stone revetment stood at the front, 3 m behind the ditch.",
+   "material": "Local sandstone",
+   "unknown": "The position of each stone. Every one is placed by hand or at random to match the description.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "raft",
+   "position": [
+    17.5,
+    3.4,
+    0.2
+   ],
+   "radius": 1.4,
+   "views": [
+    "interior"
+   ],
+   "size": "3 m wide, as the trench",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1984-postpit",
+   "era": "1984",
+   "title": "Post-pit behind the revetment",
+   "date": "Before or during construction",
+   "evidenceClass": "recorded",
+   "kind": "Recorded feature",
+   "description": "A pit 0.3 m across and 0.6 m deep was cut into the old ground surface near the north face of the trench. The excavators read it as one of a line of widely spaced marker posts, not a palisade.",
+   "material": "Dark fill in greyish sand",
+   "unknown": "Its exact spot. It is placed from the written description only.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "postpit",
+   "position": [
+    16.5,
+    -3,
+    0.1
+   ],
+   "radius": 0.5,
+   "views": [
+    "exterior"
+   ],
+   "size": "0.3 m across, 0.6 m deep",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot"
+  },
+  {
+   "id": "1984-field-kit",
+   "era": "1984",
+   "title": "1980s field kit",
+   "date": "1980s style",
+   "evidenceClass": "modern",
+   "kind": "Representative equipment",
+   "description": "Trowel, clipboard, tape and a short scale: the everyday tools for recording layers as they are uncovered.",
+   "material": "Steel, hardboard, plastic",
+   "unknown": "These are generic props. They are not authenticated equipment from Oldbury.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "kit-1984",
+   "position": [
+    2.7,
+    8.6,
+    0.15
+   ],
+   "radius": 0.42,
+   "views": [
+    "interior",
+    "gate"
+   ],
+   "size": "Shown at about real size",
+   "placedInScene": true,
+   "rotation": 0.5,
+   "positionStatus": "illustrative local placement; not a findspot"
+  }
+ ]
+}

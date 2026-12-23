@@ -1,0 +1,19 @@
+{
+  "name": "oldbury-through-time",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Walkable, evidence-marked 3D reconstruction of the north-east gateway of Oldbury hillfort, Kent.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/data.test.mjs",
+    "test:browser": "node tests/browser.test.mjs",
+    "build:offline": "node tools/build-offline.mjs"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "@types/three": "0.170.0", "esbuild": "^0.24.0", "playwright": "^1.49.0", "typescript": "~5.6.3", "vite": "^6.0.0" }
+}

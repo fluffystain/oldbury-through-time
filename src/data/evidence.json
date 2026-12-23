@@ -1,0 +1,36 @@
+{
+ "classes": [
+  {
+   "id": 1,
+   "key": "recorded",
+   "label": "Recorded",
+   "icon": "●",
+   "css": "#4fc27a",
+   "text": "Reported by surveyors or excavators. The model’s shape is still approximate."
+  },
+  {
+   "id": 2,
+   "key": "reconstruction",
+   "label": "Reconstruction",
+   "icon": "◆",
+   "css": "#ffad42",
+   "text": "Based on excavated evidence, with height or extent filled in."
+  },
+  {
+   "id": 3,
+   "key": "hypothesis",
+   "label": "Hypothesis",
+   "icon": "▲",
+   "css": "#b98aff",
+   "text": "A reasoned guess. No direct evidence for what you see."
+  },
+  {
+   "id": 4,
+   "key": "modern",
+   "label": "Modern",
+   "icon": "■",
+   "css": "#b9bfc6",
+   "text": "Excavation trenches, spoil and equipment."
+  }
+ ]
+}

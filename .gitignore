@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-*/
+.DS_Store
+*.local
+.env*
+/downloads/
+*.tif
+*.laz
+*.las
+*.asc
+test-results/
