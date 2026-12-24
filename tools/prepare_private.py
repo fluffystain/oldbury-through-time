@@ -3,8 +3,8 @@
 
   python3 -I tools/prepare_private.py <unzipped character pack> [photo list.json]
 
-Everything is written to public/private/, which is git-ignored: the likenesses and photographs must
-not be published without permission. The original GLB files are only read, never changed.
+Everything is written to public/private/. The repository owner approved publishing these; do not add
+other people's likenesses or pictures without the same permission. The original GLB files are only read, never changed.
 The meshes are used as they are (no reshaping). Added here: a 17-bone skeleton, skin weights,
 and a lighter copy for distance made by merging close vertices.
 """

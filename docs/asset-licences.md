@@ -10,13 +10,13 @@
 
 Not included, only linked: the 1939 report and its plates, the 1984 interim, Britain From Above EPW059406, and the supplied AI-generated concept boards. Get permission before adding any archive image. If you add Environment Agency data, include the attribution its licence asks for.
 
-## Private files (not in the repository)
+## The owner's files (`public/private/`, published)
 
-`public/private/` is git-ignored and is made by `tools/prepare_private.py`.
+Published with the owner's approval, 24 December 2026. No licence for reuse is granted.
 
-| File | Origin | Permission |
-|---|---|---|
-| `red.*`, `plaid.*` | The owner's character pack (`person_A_red_jacket.glb`, `person_C_blue_plaid.glb`). Meshes not reshaped; skeleton, skin weights and a lighter distance copy added | Ask the people shown before publishing |
-| `photo-01.jpg` … `photo-18.jpg`, `manifest.json` | Photographs supplied by the owner | Confirm who holds the rights before publishing |
+| File | Origin |
+|---|---|
+| `red.*`, `plaid.*` | The owner's character pack. Meshes not reshaped; skeleton, skin weights and a lighter distance copy added |
+| `photo-01.jpg` … `photo-18.jpg`, `manifest.json` | Photographs and slides; the owner states the rights are theirs |
 
 The hillfort outline in `src/fort/geo.ts` was traced by eye from the owner's hand-drawn slide.

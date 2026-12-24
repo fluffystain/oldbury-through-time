@@ -1,0 +1,170 @@
+{
+ "people": [
+  "red",
+  "plaid"
+ ],
+ "photos": [
+  {
+   "title": "An open trench with a ranging pole",
+   "type": "photo",
+   "description": "A narrow trench runs up the slope beside a heap of dug sand. A red, white and black ranging pole stands in the foreground for scale, with a shovel left by the edge.",
+   "id": "archive-01",
+   "file": "photo-01.jpg",
+   "width": 1121,
+   "height": 1180
+  },
+  {
+   "title": "A post-hole below tumbled stones",
+   "type": "photo",
+   "description": "A round hole in the sandy floor of the trench, below a spread of angular sandstone. White measuring tapes cross the section above.",
+   "id": "archive-02",
+   "file": "photo-02.jpg",
+   "width": 1110,
+   "height": 1180
+  },
+  {
+   "title": "The post-hole with scale poles",
+   "type": "photo",
+   "description": "Two banded scale poles cross above a deep round post-hole, so that its width and depth can be read from the photograph.",
+   "id": "archive-03",
+   "file": "photo-03.jpg",
+   "width": 1179,
+   "height": 1178
+  },
+  {
+   "title": "Hand-drawn section through the defences",
+   "type": "drawing",
+   "description": "A coloured section showing the bank, a front revetment, a post-hole beneath it, the ditch with a modern footpath along it, and ground marked as a quarry beyond.",
+   "id": "archive-04",
+   "file": "photo-04.jpg",
+   "width": 1179,
+   "height": 744
+  },
+  {
+   "title": "Plan of the north-east gate",
+   "type": "drawing",
+   "description": "The gate, the line of the primary ditch, trenches of the earlier campaign in green and the 1984 trench in red, with its post-hole marked. The earlier campaign is dated 1939 on the slide.",
+   "id": "archive-05",
+   "file": "photo-05.jpg",
+   "width": 1179,
+   "height": 742
+  },
+  {
+   "title": "Looking along the cut through the bank",
+   "type": "photo",
+   "description": "Tall faces of sandstone rubble and soil frame several people working further along the trench under the trees.",
+   "id": "archive-06",
+   "file": "photo-06.jpg",
+   "width": 1179,
+   "height": 739
+  },
+  {
+   "title": "Cleaning the rampart face",
+   "type": "photo",
+   "description": "Diggers work along the exposed face of the bank, one trowelling low down beside two buckets while others clean higher up. Tumbled sandstone lies above.",
+   "id": "archive-07",
+   "file": "photo-07.jpg",
+   "width": 1143,
+   "height": 1180
+  },
+  {
+   "title": "Digging beside the spoil heap",
+   "type": "photo",
+   "description": "Several people at work in and around a narrow trench in dappled light, with spades and finds trays close by.",
+   "id": "archive-08",
+   "file": "photo-08.jpg",
+   "width": 1179,
+   "height": 737
+  },
+  {
+   "title": "Trowelling back the trench floor",
+   "type": "photo",
+   "description": "A long strip of ground cleaned down to a level surface, with diggers working at both ends.",
+   "id": "archive-09",
+   "file": "photo-09.jpg",
+   "width": 1105,
+   "height": 1180
+  },
+  {
+   "title": "Shovelling out a lower level",
+   "type": "photo",
+   "description": "A group with spades clears a wide, deep part of the excavation below the cut faces of the bank.",
+   "id": "archive-10",
+   "file": "photo-10.jpg",
+   "width": 1179,
+   "height": 750
+  },
+  {
+   "title": "A pause on the steps of the section",
+   "type": "photo",
+   "description": "People look down from the top of the cut while one crouches to examine something. The stepped floor and both faces of the section are clearly seen.",
+   "id": "archive-11",
+   "file": "photo-11.jpg",
+   "width": 1112,
+   "height": 1180
+  },
+  {
+   "title": "Five people around one spot",
+   "type": "photo",
+   "description": "A close huddle of diggers kneels over one part of the trench floor while another looks on.",
+   "id": "archive-12",
+   "file": "photo-12.jpg",
+   "width": 1179,
+   "height": 750
+  },
+  {
+   "title": "Hand-drawn plan of the whole hillfort",
+   "type": "drawing",
+   "description": "The outline of Oldbury with its north-east and south gates, the old road, the spring and pond, contour lines and the places examined by Ward-Perkins and by Thompson.",
+   "id": "archive-13",
+   "file": "photo-13.jpg",
+   "width": 863,
+   "height": 954
+  },
+  {
+   "title": "Hand-drawn map of the district",
+   "type": "drawing",
+   "description": "Oldbury Hill between Sevenoaks and Borough Green, with the North Downs, rivers, roads and towns.",
+   "id": "archive-14",
+   "file": "photo-14.jpg",
+   "width": 840,
+   "height": 1180
+  },
+  {
+   "title": "Two kinds of revetted rampart",
+   "type": "drawing",
+   "description": "A chalk-style teaching slide comparing a timber-faced rampart with a stone-faced one, each with its ditch.",
+   "id": "archive-15",
+   "file": "photo-15.jpg",
+   "width": 829,
+   "height": 1180
+  },
+  {
+   "title": "Geo-politics of the south-east",
+   "type": "drawing",
+   "description": "A teaching slide placing Oldbury among other sites of the late Iron Age south-east. It records a lecturer\u2019s ideas, and some of them are posed as questions.",
+   "id": "archive-16",
+   "file": "photo-16.jpg",
+   "width": 947,
+   "height": 649
+  },
+  {
+   "title": "A potsherd as found",
+   "type": "photo",
+   "description": "A dark piece of pottery lying on the soil with a coin beside it to show its size.",
+   "id": "archive-17",
+   "file": "photo-17.jpg",
+   "width": 955,
+   "height": 573
+  },
+  {
+   "title": "Plan of an interior test square",
+   "type": "drawing",
+   "description": "A hearth, a gully with late Iron Age material and a conjectured hut circle, from squares opened in 1983 and 1984.",
+   "id": "archive-18",
+   "file": "photo-18.jpg",
+   "width": 900,
+   "height": 583
+  }
+ ]
+}

@@ -4,7 +4,7 @@ A walkable 3D reconstruction of Oldbury hillfort, near Ightham in Kent, with a d
 
 - **Whole hillfort:** open **Map** to travel to seven places, or walk, jog and use **Aerial view**.
 - **Living Iron Age:** roundhouses you can enter, villagers at work, cattle, sheep and pigs. It is an interpretation, not a finding.
-- **1984:** with the private files in place, two excavators dig beside the gate and 18 pictures are hidden around the site.
+- **1984:** two excavators dig beside the gate and 18 pictures are hidden around the site.
 
 **This is an illustration, not a survey.** The ground is hand-built, not lidar. See [Limitations](#limitations).
 
@@ -23,16 +23,15 @@ npx playwright install chromium && npm run test:browser   # acceptance tests aga
 
 Once `package-lock.json` is committed, use `npm ci` in place of `npm install`. The lockfile is missing because this project was built where packages could not be downloaded.
 
-## The private files (likenesses and photographs)
+## The 1984 figures and photographs
 
-These are kept out of Git on purpose. To build a copy that has them:
+`public/private/` holds the two excavator figures and 18 photographs. Despite the folder's name they are published: the owner of this repository approved it on 24 December 2026 and states that the photo rights are theirs. They are not offered for reuse.
+
+To rebuild them from the character pack:
 
 ```bash
-python3 -I tools/prepare_private.py <unzipped character pack> <photo list.json>   # writes public/private/
-npm run dev
+python3 -I tools/prepare_private.py <unzipped character pack> <photo list.json>
 ```
-
-A build made from the repository alone (including the GitHub Pages one) has no likenesses or photographs, and the 1984 view says so. Do not publish `public/private/`, or a `dist/` built with it, without permission from the people shown and the owners of the pictures.
 
 ## Put it on GitHub Pages
 

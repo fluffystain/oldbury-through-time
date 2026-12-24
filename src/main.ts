@@ -63,7 +63,7 @@ async function start() {
 
   const open = (a: Artifact) => {
     lastFocus = document.activeElement as HTMLElement; state.selected = a.id; closePanels(); insp.show(a, state.calm); input.stop(); const c = cls.find((k) => k.key === a.evidenceClass)!;
-    const person = a.model === 'person', src = a.sources.length ? a.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('') : 'Supplied by the owner of this copy';
+    const person = a.model === 'person', src = a.sources.length ? a.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('') : 'Supplied by the owner of this project';
     $('iBody').innerHTML = `<h2 id="iTitle">${esc(a.title)}</h2><p class="when">Shown in: ${esc(info(a.era).label)}<br>Date: ${esc(a.date)}</p><p class="cls k${c.id}">${c.icon} ${esc(a.kind)}</p>${a.image ? `<p><a href="${esc(a.image)}" target="_blank" rel="noopener">Open the picture full size</a></p>` : ''}<p>${esc(a.description)}</p><dl>${a.confidence ? `<dt>Confidence</dt><dd>${esc(a.confidence)}</dd>` : ''}<dt>Not known</dt><dd>${esc(a.unknown)}</dd><dt>Material</dt><dd>${esc(a.material)}</dd>${a.archive || person ? '' : `<dt>Size</dt><dd>${esc(a.size)}</dd><dt>Placing</dt><dd>Illustrative. This is not a findspot.</dd>`}<dt>Sources</dt><dd>${src}</dd></dl>`;
     if (a.archive) find(a.id);
     document.body.classList.add('inspecting'); $('inspect').hidden = false; $('markers').hidden = true; closePanels(); document.querySelector('#inspect article')!.scrollTop = 0; $('iClose').focus();
@@ -107,7 +107,7 @@ async function start() {
 
   // ---- the parts of an era that arrive after it: people, prints, animals to follow
   let loading: { e: typeof w.current; p: Promise<void> } | null = null; const custom = insp.custom;
-  const peopleItems: Artifact[] = TEAM.map((t) => ({ id: t.id, era: '1984', title: t.title, date: '1984 excavation (staged)', evidenceClass: 'reconstruction', kind: 'Photo-based interpretive reconstruction', description: t.desc, material: '3D figure made from images supplied by the owner of this copy', unknown: 'Name, role and what this person did on a given day are not stated here. The position and movements are staged.', sources: [], model: 'person', position: [t.x, t.z, 0.8], radius: 0.6, views: [], size: 'Life size', placedInScene: false, rotation: 0, confidence: 'Likeness approximate; poses and placing illustrative' }));
+  const peopleItems: Artifact[] = TEAM.map((t) => ({ id: t.id, era: '1984', title: t.title, date: '1984 excavation (staged)', evidenceClass: 'reconstruction', kind: 'Photo-based interpretive reconstruction', description: t.desc, material: '3D figure made from images supplied by the owner of this project', unknown: 'Name, role and what this person did on a given day are not stated here. The position and movements are staged.', sources: [], model: 'person', position: [t.x, t.z, 0.8], radius: 0.6, views: [], size: 'Life size', placedInScene: false, rotation: 0, confidence: 'Likeness approximate; poses and placing illustrative' }));
   const dress = (e: typeof w.current) => {
     if (state.era === 'living' && e.life) {
       e.life.life.visible = !state.hidden;
