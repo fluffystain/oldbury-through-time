@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bank, ditch, EraId, pathX, Terrain, TRENCH_1938, TRENCH_1984, EXT_1984 } from './Terrain';
+import { bank, ditch, EraId, GROUND, inField, pathX, Terrain, TRENCH_1938, TRENCH_1984, EXT_1984 } from './Terrain';
 import { Builder, clamp, EV, fbm, LAYER, lerp, rng, Shape, smoothNormals, V3 } from './util';
 import type { Materials } from './Materials';
 
@@ -59,7 +59,7 @@ const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
 
 interface Tree { wood: THREE.BufferGeometry; leaf: THREE.BufferGeometry }
 /** Broadleaf tree grown by recursive branching. Woodland form: long clean trunk, high crown. */
-function growTree(seed: number, H: number, spread: number, forkAt: number, lod: number, cards: number): Tree {
+function growTree(seed: number, H: number, spread: number, forkAt: number, lod: number, cards: number, leafSize = 0): Tree {
   const r = rng(seed), B = new Builder(), tips: V3[] = [], bark = { layer: LAYER.bark, gloss: 0.02, ev: EV.none, tint: [0.78, 0.76, 0.73] as V3 };
   const grow = (p: V3, d: V3, len: number, rad: number, depth: number) => {
     const n = depth === 0 ? 9 : 5, pts: V3[] = [p], rr = [depth === 0 ? rad * 1.65 : rad]; let c = p, dir = d;
@@ -81,7 +81,7 @@ function growTree(seed: number, H: number, spread: number, forkAt: number, lod: 
   for (let k = 0; k < cards; k++) {
     const t = tips[(r() * tips.length) | 0], o = rdir(r), q = r() * 0.55, p: V3 = [t[0] + o[0] * q, t[1] + o[1] * q, t[2] + o[2] * q];
     const out = norm([p[0] - cc[0], (p[1] - cc[1]) * 1.3, p[2] - cc[2]]), dist = Math.hypot((p[0] - cc[0]) / spread, (p[1] - cc[1]) / (H * 0.33), (p[2] - cc[2]) / spread);
-    const f = norm([o[0] * 0.8 + out[0] * 0.5, o[1] * 0.8 + 0.45, o[2] * 0.8 + out[2] * 0.5]), u = norm(cross(f, rdir(r))), v = cross(f, u), s = (lod ? 0.52 : 1.0) * lerp(0.7, 1.25, r());
+    const f = norm([o[0] * 0.8 + out[0] * 0.5, o[1] * 0.8 + 0.45, o[2] * 0.8 + out[2] * 0.5]), u = norm(cross(f, rdir(r))), v = cross(f, u), s = (leafSize || (lod ? 0.52 : 1.0)) * lerp(0.7, 1.25, r());
     C.add(p, mul(u, s), mul(v, s), norm([out[0] + f[0] * 0.35, out[1] + 0.35 + f[1] * 0.3, out[2] + f[2] * 0.35]), 0, clamp(0.35 + dist * 0.55, 0.35, 1), clamp(p[1] / H));
   }
   return { wood: B.geometry(), leaf: C.geometry() };
@@ -128,13 +128,15 @@ interface TreeSpot { x: number; z: number; s: number; r: number; k: number }
 export interface VegResult { group: THREE.Group; trunks: [number, number, number][] }
 
 export class Vegetation {
-  private trees: Tree[]; private treesFar: Tree[]; private bushes: THREE.BufferGeometry[]; private scrub: THREE.BufferGeometry[]; private fern: THREE.BufferGeometry[]; private litter = leafLitterGeo();
-  grassMesh: THREE.InstancedMesh;
+  private trees: Tree[]; treesFar: Tree[]; private bushes: THREE.BufferGeometry[]; private scrub: THREE.BufferGeometry[]; private fern: THREE.BufferGeometry[]; private litter = leafLitterGeo();
+  grassMesh: THREE.InstancedMesh; tiny: Tree[];
   constructor(private m: Materials, private q: Quality) {
     const n = Math.round(1900 * q.leafLod);
     this.trees = [growTree(11, 17, 5.4, 0.42, 1, n), growTree(23, 14.5, 4.8, 0.34, 1, n), growTree(37, 19, 5.2, 0.5, 1, n), growTree(51, 9.5, 5.0, 0.2, 1, n)];
     this.treesFar = [growTree(11, 17, 5.4, 0.42, 0, 330), growTree(23, 14.5, 4.8, 0.34, 0, 300), growTree(37, 19, 5.2, 0.5, 0, 330), growTree(51, 9.5, 5.0, 0.2, 0, 280)];
     this.bushes = [bushGeo(3), bushGeo(8)]; this.scrub = [sprigGeo(4), sprigGeo(9)]; this.fern = [fernGeo(2), fernGeo(6)];
+    this.tiny = [growTree(11, 17, 5.4, 0.42, 0, 16, 3.1), growTree(23, 14.5, 4.8, 0.34, 0, 14, 2.8), growTree(37, 19, 5.2, 0.5, 0, 16, 3.1), growTree(51, 9.5, 5.0, 0.2, 0, 13, 2.9)]
+      .map((t) => ({ leaf: t.leaf, wood: tube([[0, -0.3, 0], [0.05, 8, 0]], [0.3, 0.12], 4) })).map((t) => { const B = new Builder(); B.add(t.wood, null, { layer: LAYER.bark, tint: [0.7, 0.68, 0.64] }); return { leaf: t.leaf, wood: B.geometry() }; });
     this.grassMesh = this.makeGrass(q.grass);
   }
   private makeGrass(n: number): THREE.InstancedMesh {
@@ -158,9 +160,13 @@ export class Vegetation {
     group.add(im);
   }
 
-  build(era: EraId, ter: Terrain): VegResult {
-    const g = new THREE.Group(), r = rng(ERA_SEED[era]), m = this.m, spots: TreeSpot[] = [], trunks: [number, number, number][] = [];
+  /** the same leaf colouring for the gateway trees and for the woods beyond */
+  leafMat(era: EraId): THREE.Material { const t = TINT[era]; return this.m.leaf(`tree-${era}`, t[0], t[1], era === 'iron-age' || era === 'roman' || era === 'living' ? EV.hypothesis : EV.none); }
+
+  build(id: EraId, ter: Terrain): VegResult {
+    const era = ter.era, g = new THREE.Group(), r = rng(ERA_SEED[id === 'living' ? 'iron-age' : id]), m = this.m, spots: TreeSpot[] = [], trunks: [number, number, number][] = [];
     const clear = (x: number, z: number, d: number) => {
+      if (ter.living && (inField(x, z) || GROUND.yards.some(([a, b, R]) => Math.hypot(a - x, b - z) < R + d * 0.5))) return false;
       if (Math.abs(x - pathX(z)) < d) return false;
       for (const [vx, vz, R] of [[-1.7, -26, 5], [0.3, -8.6, 4], [1.6, 19.5, 5]]) if (Math.hypot(x - vx, z - vz) < R) return false;
       if (era === '1938' && x > TRENCH_1938.x0 - 2.5 && x < TRENCH_1938.x1 + 3 && z > -17 && z < 10) return false;
@@ -189,8 +195,7 @@ export class Vegetation {
       scatter(150, 3.6, (x, z, d) => (z < -14 && x > -9 && d < 52 ? 0.05 : x < -9 ? 1 : d > 34 ? 0.9 : 0.18), [0.55, 1.05], [0, 1, 2, 3]);
     }
     const mt = (x: number, z: number, s: number, a: number, dy = 0, sy = s) => new THREE.Matrix4().compose(new THREE.Vector3(x, ter.surface(x, z) + dy, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), new THREE.Vector3(s, sy, s));
-    const tint: Record<EraId, [V3, number]> = { present: [[0.92, 0.84, 0.72], 0.45], 'iron-age': [[0.72, 0.78, 0.74], 0.14], roman: [[0.74, 0.78, 0.72], 0.2], '1938': [[0.7, 0.76, 0.7], 0.18], '1984': [[0.78, 0.82, 0.74], 0.25] };
-    const lm = m.leaf(`tree-${era}`, tint[era][0], tint[era][1], era === 'iron-age' || era === 'roman' ? EV.hypothesis : EV.none);
+    const lm = this.leafMat(id);
     for (let k = 0; k < 4; k++) for (const near of [true, false]) {
       const L = spots.filter((s) => s.k === k && (Math.hypot(s.x, s.z + 3) < 44) === near).map((s) => mt(s.x, s.z, s.s, s.r)), T = near ? this.trees[k] : this.treesFar[k];
       this.put(g, T.wood, m.inst, m.depthInst, L); this.put(g, T.leaf, lm, m.depthLeaf, L);
@@ -226,4 +231,5 @@ export class Vegetation {
     return { group: g, trunks };
   }
 }
-const ERA_SEED: Record<EraId, number> = { present: 101, 'iron-age': 202, roman: 303, '1938': 404, '1984': 505 };
+const ERA_SEED: Record<EraId, number> = { present: 101, 'iron-age': 202, roman: 303, '1938': 404, '1984': 505, living: 202 };
+const TINT: Record<EraId, [V3, number]> = { present: [[0.92, 0.84, 0.72], 0.45], 'iron-age': [[0.72, 0.78, 0.74], 0.14], roman: [[0.74, 0.78, 0.72], 0.2], '1938': [[0.7, 0.76, 0.7], 0.18], '1984': [[0.78, 0.82, 0.74], 0.25], living: [[0.74, 0.8, 0.72], 0.16] };

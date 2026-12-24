@@ -737,6 +737,664 @@
    "placedInScene": true,
    "rotation": 0.5,
    "positionStatus": "illustrative local placement; not a findspot"
-  }
- ]
+  },
+  {
+   "id": "living-house",
+   "era": "living",
+   "title": "Roundhouse",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A timber-framed round house with daubed walls and a thatched roof. You can walk in: the hearth, beds and stores are arranged as they might have been. A 1983 hearth and gully inside the fort were thought to mark a hut site.",
+   "material": "Posts, wattle and daub, thatch",
+   "unknown": "No complete house plan from Oldbury is known from the sources used here. Size, roof and furnishing are borrowed from other sites.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    },
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "roundhouse",
+   "position": [
+    -10.2,
+    39.5,
+    1.8
+   ],
+   "radius": 1.3,
+   "views": [],
+   "size": "About 7.6 m across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-hearth",
+   "era": "living",
+   "title": "Hearth and cooking pot",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "reconstruction",
+   "kind": "Feature type reported at Oldbury; arrangement imagined",
+   "description": "Cooking over an open fire with a pot hung or stood in the embers. A hearth was found inside the fort in 1983 and looked at again in 1984.",
+   "material": "Sandstone, charcoal, fired clay",
+   "unknown": "This hearth is not in the excavated position. How people cooked here is inferred.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "hearth",
+   "position": [
+    -4,
+    47,
+    0.6
+   ],
+   "radius": 0.8,
+   "views": [],
+   "size": "Hearth about 1.3 m across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Medium for hearths, low for the arrangement",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-pot",
+   "era": "living",
+   "title": "Cooking and storage pottery",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "reconstruction",
+   "kind": "Type recorded at Oldbury; not a real find",
+   "description": "Pottery from the dark fill of a gully inside the fort was dated to 150 to 50 BC, and a large group came from the 1938 excavation.",
+   "material": "Fired clay",
+   "unknown": "The exact shapes and decoration drawn here are not copies of any Oldbury vessel.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Kent Historic Environment Record MKE247",
+     "url": "https://heritage.kent.gov.uk/Monument/mke247"
+    }
+   ],
+   "model": "ia-pot",
+   "position": [
+    -24.6,
+    44.8,
+    0.55
+   ],
+   "radius": 0.55,
+   "views": [],
+   "size": "About 30 cm tall",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Medium: pottery recorded, forms illustrative",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-quern",
+   "era": "living",
+   "title": "Rotary quern",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "reconstruction",
+   "kind": "Type recorded at Oldbury; not a real find",
+   "description": "Turning the upper stone on the lower one grinds grain into flour. The 1938 report records part of a rotary quern of imported lava, reused in a later structure.",
+   "material": "Stone",
+   "unknown": "This complete quern and its stone are illustrative. Grain could also have been ground on saddle querns.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    },
+    {
+     "label": "Kent Historic Environment Record MKE247",
+     "url": "https://heritage.kent.gov.uk/Monument/mke247"
+    }
+   ],
+   "model": "ia-quern",
+   "position": [
+    -1.6,
+    50.5,
+    0.35
+   ],
+   "radius": 0.45,
+   "views": [],
+   "size": "About 45 cm across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Medium: querns recorded",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-sling",
+   "era": "living",
+   "title": "Slingstones",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "reconstruction",
+   "kind": "Type recorded at Oldbury; not a real find",
+   "description": "A store of rounded pebbles for slinging, for guarding flocks, hunting or defence. In 1938 more than forty lay together on the inner rampart.",
+   "material": "Pebbles",
+   "unknown": "Why those stones were there, and how they were kept, is not known.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "ia-sling",
+   "position": [
+    22.4,
+    57,
+    0.75
+   ],
+   "radius": 0.4,
+   "views": [],
+   "size": "Each about 4 to 6 cm",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Medium: recorded in 1938",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-whetstone",
+   "era": "living",
+   "title": "Whetstone",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A flat stone for putting an edge back on iron blades, a daily job wherever tools were used.",
+   "material": "Fine sandstone",
+   "unknown": "I have not confirmed a whetstone from Oldbury in the sources used here.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-whet",
+   "position": [
+    21.3,
+    57.1,
+    0.8
+   ],
+   "radius": 0.35,
+   "views": [],
+   "size": "About 30 cm",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-loom",
+   "era": "living",
+   "title": "Upright loom",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "Warp threads hang from a top beam, held taut by clay weights, while the weaver passes the weft across.",
+   "material": "Timber, wool, fired clay",
+   "unknown": "Wooden looms rarely survive. This one is based on general knowledge of warp-weighted looms.",
+   "sources": [
+    {
+     "label": "Teaching History with 100 Objects: Iron Age loom weights and spindle whorls",
+     "url": "https://teachinghistory100.org/objects/clothes_tools"
+    }
+   ],
+   "model": "ia-loom",
+   "position": [
+    -6.6,
+    42.5,
+    1.2
+   ],
+   "radius": 0.9,
+   "views": [],
+   "size": "About 1.8 m tall",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-comb",
+   "era": "living",
+   "title": "Weaving comb",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "Long-handled combs of bone or antler are common on Iron Age settlements and were used in textile work.",
+   "material": "Bone or antler",
+   "unknown": "No comb from Oldbury is shown: this one follows examples found elsewhere.",
+   "sources": [
+    {
+     "label": "Antler weaving comb from Danebury hillfort",
+     "url": "https://artsandculture.google.com/asset/antler-weaving-comb/PAHlTNux7kYbUg"
+    },
+    {
+     "label": "London Museum: Middle Iron Age weaving comb",
+     "url": "https://www.londonmuseum.org.uk/collections/v/object-4712/weaving-comb/"
+    }
+   ],
+   "model": "ia-comb",
+   "position": [
+    3.3,
+    47.2,
+    0.25
+   ],
+   "radius": 0.3,
+   "views": [],
+   "size": "About 13 cm",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: regional analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-whorl",
+   "era": "living",
+   "title": "Spindle whorls",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A small weight that keeps a hand spindle turning while wool is drawn out into thread.",
+   "material": "Fired clay",
+   "unknown": "Not recorded at Oldbury in the sources used here.",
+   "sources": [
+    {
+     "label": "Teaching History with 100 Objects: Iron Age loom weights and spindle whorls",
+     "url": "https://teachinghistory100.org/objects/clothes_tools"
+    }
+   ],
+   "model": "ia-whorl",
+   "position": [
+    3.1,
+    48.2,
+    0.25
+   ],
+   "radius": 0.3,
+   "views": [],
+   "size": "About 4 cm across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-basket",
+   "era": "living",
+   "title": "Baskets and a wooden bowl",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Organic objects; imagined",
+   "description": "Woven baskets and turned or carved wooden vessels would have carried and stored much of daily life.",
+   "material": "Willow or hazel, wood",
+   "unknown": "These rot away. Nothing of this kind is recorded at Oldbury in the sources used here.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-basket",
+   "position": [
+    2.4,
+    47.5,
+    0.35
+   ],
+   "radius": 0.4,
+   "views": [],
+   "size": "Basket about 55 cm across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: imagined",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-sickle",
+   "era": "living",
+   "title": "Iron sickle",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A curved blade for cutting ears or straw at harvest.",
+   "material": "Iron, wood",
+   "unknown": "Not recorded at Oldbury in the sources used here.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-sickle",
+   "position": [
+    21.95,
+    57.05,
+    0.95
+   ],
+   "radius": 0.3,
+   "views": [],
+   "size": "About 35 cm",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-furnace",
+   "era": "living",
+   "title": "Iron-smelting furnace",
+   "date": "Date uncertain",
+   "evidenceClass": "reconstruction",
+   "kind": "Activity suggested by excavation; form imagined",
+   "description": "Traces found in 1983 point to iron smelting inside the fort, and the 1984 interim suggests a pair of furnaces.",
+   "material": "Clay, charcoal, ore",
+   "unknown": "The excavators could not date the furnaces. Their shape here is a generic clay shaft furnace.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    }
+   ],
+   "model": "ia-furnace",
+   "position": [
+    433,
+    801,
+    0.7
+   ],
+   "radius": 0.9,
+   "views": [],
+   "size": "About 1 m tall",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: date uncertain",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-granary",
+   "era": "living",
+   "title": "Raised granary",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A small store on posts keeps grain dry and away from vermin. Sets of four post holes on Iron Age sites are often read this way.",
+   "material": "Timber, wattle, thatch",
+   "unknown": "No four-post structure at Oldbury is reported in the sources used here.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-granary",
+   "position": [
+    9,
+    33,
+    1.8
+   ],
+   "radius": 1.2,
+   "views": [],
+   "size": "About 2.3 m square",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-pit",
+   "era": "living",
+   "title": "Storage pit",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "General Iron Age analogue; not a real find",
+   "description": "A lidded pit in the ground could hold grain or other stores through the winter.",
+   "material": "Earth, wicker",
+   "unknown": "Not recorded at Oldbury in the sources used here.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-pit",
+   "position": [
+    6,
+    43,
+    0.3
+   ],
+   "radius": 0.8,
+   "views": [],
+   "size": "About 1.2 m across",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-cattle",
+   "era": "living",
+   "title": "Cattle",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Imagined scene",
+   "description": "Small, dark cattle for milk, traction, hides and meat.",
+   "material": "Living animal (interpretation)",
+   "unknown": "No animal bone from Oldbury is described in the sources used here, partly because sandy soils destroy bone.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "beast-cattle",
+   "position": [
+    38,
+    58,
+    0.9
+   ],
+   "radius": 2.2,
+   "views": [],
+   "size": "About 1.1 m at the shoulder",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-pig",
+   "era": "living",
+   "title": "Pigs",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Imagined scene",
+   "description": "Bristly, long-snouted pigs, rooting in a pen.",
+   "material": "Living animal (interpretation)",
+   "unknown": "Numbers and breed are unknown.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "beast-pig",
+   "position": [
+    -32,
+    53,
+    0.6
+   ],
+   "radius": 1.5,
+   "views": [],
+   "size": "About 60 cm at the shoulder",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-sheep",
+   "era": "living",
+   "title": "Sheep",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Imagined scene",
+   "description": "Small, brown-fleeced sheep, kept for wool as much as meat.",
+   "material": "Living animal (interpretation)",
+   "unknown": "Flock size and breed are unknown.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "beast-sheep",
+   "position": [
+    -36,
+    78,
+    0.6
+   ],
+   "radius": 2.0,
+   "views": [],
+   "size": "About 65 cm at the shoulder",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: analogue",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-field",
+   "era": "living",
+   "title": "Ripening grain",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Imagined scene",
+   "description": "A small plot of cereal with a cut strip beside it.",
+   "material": "Cereal crop (interpretation)",
+   "unknown": "Where, or whether, crops grew inside the fort is not known.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "ia-sheaf",
+   "position": [
+    42,
+    82,
+    0.7
+   ],
+   "radius": 1.6,
+   "views": [],
+   "size": "Plot about 30 m",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: imagined",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-community",
+   "era": "living",
+   "title": "A day in the settlement",
+   "date": "Late Iron Age, about 100 BC (illustrative)",
+   "evidenceClass": "hypothesis",
+   "kind": "Imagined scene",
+   "description": "People grinding, weaving, cooking, shaping pots, mending a fence and carrying loads. Historic England describes settlement in the fort as short-lived and in its southern half; the group by this gate is placed here so you can meet it on arrival.",
+   "material": "People (interpretation)",
+   "unknown": "Who lived here, how many, how they dressed and what they did day to day are not known. These figures are invented.",
+   "sources": [
+    {
+     "label": "Historic England list entry 1007458",
+     "url": "https://historicengland.org.uk/listing/the-list/list-entry/1007458/"
+    }
+   ],
+   "model": "hearth",
+   "position": [
+    1.5,
+    40,
+    2.2
+   ],
+   "radius": 0.8,
+   "views": [],
+   "size": "A scene, not an object",
+   "placedInScene": false,
+   "rotation": 0,
+   "confidence": "Low: interpretation",
+   "positionStatus": "illustrative placement in an imagined settlement; not a findspot"
+  },
+  {
+   "id": "living-gate",
+   "era": "living",
+   "title": "The gate of the imagined settlement",
+   "date": "Imagined, around 100 BC",
+   "evidenceClass": "hypothesis",
+   "kind": "Hypothesis built on recorded post sockets",
+   "description": "A timber gate closes the north-east entrance in this imagined community. Excavation recorded post-holes and a roadway here; everything above ground is a modern design.",
+   "material": "Oak assumed",
+   "unknown": "How the gate looked, how tall it was, and whether it still stood around 100 BC.",
+   "sources": [
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "timber",
+   "position": [
+    -2.1,
+    -0.7,
+    1.9
+   ],
+   "radius": 0.75,
+   "views": [
+    "exterior",
+    "gate",
+    "interior"
+   ],
+   "size": "Sockets 4.27 m apart; height invented",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot",
+   "confidence": "Gate position recorded; timber design inferred"
+  },
+  {
+   "id": "living-rampart",
+   "era": "living",
+   "title": "Stone facing beside the entrance",
+   "date": "Imagined, around 100 BC",
+   "evidenceClass": "reconstruction",
+   "kind": "Evidence-based reconstruction",
+   "description": "Sandstone facing holds the bank beside the entrance. In this scene it is kept in repair by the people living inside.",
+   "material": "Local sandstone, dry-laid",
+   "unknown": "Its full height, how long it was maintained and who did the work.",
+   "sources": [
+    {
+     "label": "Thompson, 1984 interim report (Kent Archaeological Society)",
+     "url": "https://www.kentarchaeology.org.uk/magazine/8/06-excavations-at-oldbury-hill-1984"
+    },
+    {
+     "label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)",
+     "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"
+    }
+   ],
+   "model": "revetment",
+   "position": [
+    5,
+    -4.3,
+    0.8
+   ],
+   "radius": 1.7,
+   "views": [
+    "exterior",
+    "gate"
+   ],
+   "size": "3 m length shown",
+   "placedInScene": false,
+   "rotation": 0,
+   "positionStatus": "illustrative local placement; not a findspot",
+   "confidence": "Facing attested; height and finish inferred"
+  },
+    {"id": "living-gate-pot", "era": "living", "title": "A pot set down by the gate", "date": "Imagined, around 100 BC", "evidenceClass": "hypothesis", "kind": "Representative model, not a real find", "description": "A cooking pot left by the entrance. Sherds of Iron Age pottery have been recorded inside the fort, but this vessel and where it stands are part of the imagined scene.", "material": "Coarse, gritted, hand-made ware", "unknown": "This sherd copies no catalogued vessel. Its shape and placement are illustrative.", "sources": [{"label": "Kent Historic Environment Record MKE247", "url": "https://heritage.kent.gov.uk/Monument/mke247"}, {"label": "Ward-Perkins 1939, Archaeologia Cantiana 51 (PDF)", "url": "https://static1.squarespace.com/static/65df7835178a9d2b20f8d501/t/675b3e23b7295520b6189d74/1734032941209/archaeologia-cantiana_051-07_excavations_on_oldbury_hill%2C_ightham.pdf"}], "model": "iron-sherd", "position": [1.62, -5.3, 0.3], "radius": 0.24, "views": ["gate"], "size": "About 13 cm across", "placedInScene": true, "rotation": 0.6, "positionStatus": "illustrative local placement; not a findspot", "confidence": "Pottery of this date is recorded at Oldbury; this pot and its place are invented"}
+  ]
 }

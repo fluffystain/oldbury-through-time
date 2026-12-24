@@ -1,5 +1,20 @@
 # Testing
 
+## Whole hillfort, living Iron Age and 1984 team, 24 December 2026
+
+Run locally in Chromium (software rendering) against Three.js r170 taken from its GitHub repository, built with `tools/build-offline.mjs --three=file`, with the private files present.
+
+| Check | Result |
+|---|---|
+| `npm test` content checks | 11 passed |
+| `tests/browser.test.mjs`, 1366 × 768 and 390 × 844 | 24 passed |
+| `tests/vr.test.mjs`, simulated headset | 9 passed |
+| TypeScript against the stand-in's types | no errors |
+| `npm run build` (Vite) and `npm run typecheck` with `@types/three` | **not run**: packages could not be installed |
+| Frame rate on a real graphics card, phone or headset; Safari and Firefox | **not measured** |
+
+The sections below describe the earlier five-period version.
+
 ## What was run, 23 December 2026
 
 Packages could not be downloaded where this was built. The app was therefore run in Chromium with `tests/standin/three.ts`, a small substitute for the parts of Three.js it uses. All lighting and surface code is the project's own GLSL, so pictures should match closely, but **those local runs are not a test of Three.js itself**. The GitHub Actions run is.

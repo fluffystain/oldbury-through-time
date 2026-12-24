@@ -11,7 +11,7 @@ import viewpoints from '../data/viewpoints.json';
 import { Artifact, HotspotManager } from '../interaction/HotspotManager';
 import { buildModel } from '../world/Models';
 import { EYE } from '../world/CameraController';
-import { box, clamp } from '../world/util';
+import { box } from '../world/util';
 import type { EraId } from '../world/Terrain';
 import type { ViewId } from '../world/ViewpointManager';
 import type { World } from '../world/World';
@@ -119,7 +119,7 @@ export class VrMode {
     if (!this.active) return; this.active = false;
     const R = this.w.renderer as any; R.setAnimationLoop(null); R.xr.enabled = false;
     this.closeInfo(); this.menu.mesh.visible = false; this.w.camera.removeFromParent(); this.rig.removeFromParent(); this.w.m.shared.uXR.value = 0;
-    this.w.walker.pitch = 0; this.w.walker.move = { f: 0, s: 0, t: 0 }; this.w.walker.sync();
+    this.w.walker.pitch = 0; this.w.walker.move = { f: 0, s: 0, t: 0, u: 0 }; this.w.walker.sync();
     // three restores the canvas size just after the session's end event
     setTimeout(() => { this.w.resize(); this.hooks.end(); }, 0);
   }
@@ -131,7 +131,7 @@ export class VrMode {
       const p = pose.transform.position, o = pose.transform.orientation, yaw = new THREE.Euler().setFromQuaternion(new THREE.Quaternion(o.x, o.y, o.z, o.w), 'YXZ').y;
       if (!this.aligned) { this.head = { x: p.x, y: p.y, z: p.z, yaw }; this.align(); this.aligned = true; this.openMenu(); }
       // real steps in the room move the visitor on the site too
-      const [dx, dz] = this.turn(p.x - this.head.x, p.z - this.head.z); walker.x = clamp(walker.x + dx, -30, 30); walker.z = clamp(walker.z + dz, -41, 31);
+      const [dx, dz] = this.turn(p.x - this.head.x, p.z - this.head.z); walker.x += dx; walker.z += dz;
       this.head = { x: p.x, y: p.y, z: p.z, yaw };
     }
     const session = R.xr.getSession(); let f = 0, s = 0;
@@ -231,7 +231,7 @@ export class VrMode {
     g.fillStyle = '#f2f1e9'; g.font = '600 54px system-ui, sans-serif'; g.fillText(era.label, 40, 74, 1020);
     g.fillStyle = '#c3c7b9'; g.font = '26px system-ui, sans-serif'; wrap(g, era.confidence, 40, 144, 1020, 34, 2);
     g.fillText('Period', 40, 224);
-    eraData.forEach((e, k) => items.push({ x: 40 + k * 206, y: 262, w: 196, h: 84, label: e.short, on: e.id === era.id, run: () => { void this.changeEra(e.id as EraId); } }));
+    eraData.forEach((e, k) => items.push({ x: 40 + k * 172, y: 262, w: 164, h: 84, label: e.short, on: e.id === era.id, run: () => { void this.changeEra(e.id as EraId); } }));
     g.fillText('Jump to', 40, 372);
     viewpoints.forEach((v, k) => items.push({ x: 40 + k * 344, y: 410, w: 332, h: 84, label: v.label, run: () => { this.hooks.setView(v.id as ViewId); this.align(); this.place(); this.menu.mesh.visible = false; } }));
     items.push({ x: 40, y: 524, w: 505, h: 76, label: 'Evidence colours', on: this.hooks.evidence(), run: () => { this.hooks.setEvidence(!this.hooks.evidence()); this.menu.redraw(); } });

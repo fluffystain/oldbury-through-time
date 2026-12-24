@@ -9,6 +9,7 @@ export const MOODS: Record<EraId, Mood> = {
   roman: { sun: [2.05, 1.9, 1.65], sky: [0.7, 0.76, 0.84], ground: [0.2, 0.2, 0.15], fog: [0.64, 0.68, 0.71], fogSun: [0.85, 0.8, 0.71], zenith: [0.27, 0.36, 0.5], density: 0.0034, exposure: 0.7, cloud: 0.42, sat: 0.86, grass: [0.86, 0.8, 0.8], soil: [0.82, 0.8, 0.8], litter: [1, 1, 1], moss: 0.55, wood: 0.37 },
   '1938': { sun: [2.9, 2.55, 2.0], sky: [0.6, 0.7, 0.85], ground: [0.22, 0.2, 0.15], fog: [0.66, 0.7, 0.74], fogSun: [0.95, 0.87, 0.74], zenith: [0.21, 0.34, 0.55], density: 0.0025, exposure: 0.7, cloud: 0.52, sat: 0.85, grass: [0.9, 0.78, 0.76], soil: [0.88, 0.85, 0.84], litter: [1, 1, 1], moss: 0.4, wood: 0.47 },
   '1984': { sun: [3.05, 2.6, 1.95], sky: [0.58, 0.71, 0.92], ground: [0.22, 0.2, 0.14], fog: [0.62, 0.7, 0.79], fogSun: [0.98, 0.88, 0.72], zenith: [0.14, 0.3, 0.6], density: 0.0019, exposure: 0.7, cloud: 0.58, sat: 0.92, grass: [0.82, 0.84, 0.82], soil: [0.92, 0.87, 0.83], litter: [1, 1, 1], moss: 0.45, wood: 0.44 },
+  living: { sun: [2.85, 2.45, 1.85], sky: [0.62, 0.73, 0.89], ground: [0.22, 0.2, 0.13], fog: [0.63, 0.69, 0.76], fogSun: [0.98, 0.87, 0.69], zenith: [0.17, 0.32, 0.58], density: 0.0018, exposure: 0.71, cloud: 0.56, sat: 0.9, grass: [0.86, 0.82, 0.82], soil: [0.92, 0.88, 0.86], litter: [1, 1, 1], moss: 0.12, wood: 0.4 },
   present: { sun: [2.7, 2.35, 1.7], sky: [0.55, 0.64, 0.68], ground: [0.17, 0.15, 0.09], fog: [0.56, 0.61, 0.58], fogSun: [0.95, 0.87, 0.66], zenith: [0.3, 0.4, 0.5], density: 0.0075, exposure: 0.88, cloud: 0.46, sat: 0.86, grass: [0.72, 0.8, 0.74], soil: [0.62, 0.57, 0.54], litter: [0.8, 0.8, 0.82], moss: 0.9, wood: 0.34 },
 };
 
@@ -28,8 +29,10 @@ export class Lighting {
     this.m.setGround(M.grass, M.soil, M.litter); this.m.obj.uniforms.uMoss.value = M.moss; this.m.far.uniforms.uFarFields.value = M.wood;
   }
   /** Scenes are static, so one shadow render per era (or per timber toggle) is enough. */
+  /** site-metre point the shadow map is centred on; follows the visitor across the hill */
+  focus: [number, number, number] = [0, 0, -5];
   bake(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
-    const c = new THREE.Vector3(0, 0, -5).applyQuaternion(this.site.quaternion);
+    const c = new THREE.Vector3(...this.focus).applyQuaternion(this.site.quaternion);
     this.cam.position.copy(c).addScaledVector(this.sun, 90); this.cam.lookAt(c); this.cam.updateMatrixWorld(true);
     const undo: (() => void)[] = [];
     scene.updateMatrixWorld(true);

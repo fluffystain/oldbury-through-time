@@ -10,3 +10,6 @@ dist-*/
 *.las
 *.asc
 test-results/
+
+# Real-person likenesses and private photographs: never committed without permission
+public/private/

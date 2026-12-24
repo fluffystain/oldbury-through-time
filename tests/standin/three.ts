@@ -12,6 +12,8 @@ export const RepeatWrapping = 1000, ClampToEdgeWrapping = 1001, NearestFilter = 
 export class Vector2 { constructor(public x = 0, public y = 0) {} set(x: number, y: number) { this.x = x; this.y = y; return this; } copy(v: Vector2) { return this.set(v.x, v.y); } clone() { return new Vector2(this.x, this.y); } }
 export class Vector3 {
   constructor(public x = 0, public y = 0, public z = 0) {}
+  setY(y: number) { this.y = y; return this; }
+  applyEuler(e: any) { return (this as any).applyQuaternion(new Quaternion().setFromEuler(e)) as Vector3; }
   set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; } setScalar(s: number) { return this.set(s, s, s); } copy(v: Vector3) { return this.set(v.x, v.y, v.z); } clone() { return new Vector3(this.x, this.y, this.z); }
   sub(v: Vector3) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; } multiplyScalar(s: number) { this.x *= s; this.y *= s; this.z *= s; return this; } addScaledVector(v: Vector3, s: number) { this.x += v.x * s; this.y += v.y * s; this.z += v.z * s; return this; }
   add(v: Vector3) { this.x += v.x; this.y += v.y; this.z += v.z; return this; } lengthSq() { return this.x * this.x + this.y * this.y + this.z * this.z; }
@@ -26,12 +28,21 @@ export class Euler { cb = () => {}; constructor(private _x = 0, private _y = 0, 
   set(x: number, y: number, z: number, o = this.order) { this._x = x; this._y = y; this._z = z; this.order = o; this.cb(); return this; } copy(e: Euler) { return this.set(e.x, e.y, e.z, e.order); }
   setFromQuaternion(q: Quaternion, o = this.order) { /* YXZ only, which is all this project asks for */ const { x, y, z, w } = q, m23 = 2 * (y * z - w * x), px = Math.asin(-Math.max(-1, Math.min(1, m23))); return this.set(px, Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)), Math.atan2(2 * (x * y + w * z), 1 - 2 * (x * x + z * z)), o); } }
 export class Quaternion {
+  setFromRotationMatrix(m: { elements: number[] }) { const e = m.elements, a = e[0], b = e[4], c = e[8], d = e[1], f = e[5], g = e[9], h = e[2], i = e[6], j = e[10], t = a + f + j;
+    if (t > 0) { const s = 0.5 / Math.sqrt(t + 1); return this.set((i - g) * s, (c - h) * s, (d - b) * s, 0.25 / s); }
+    if (a > f && a > j) { const s = 2 * Math.sqrt(1 + a - f - j); return this.set(0.25 * s, (b + d) / s, (c + h) / s, (i - g) / s); }
+    if (f > j) { const s = 2 * Math.sqrt(1 + f - a - j); return this.set((b + d) / s, 0.25 * s, (g + i) / s, (c - h) / s); }
+    const s = 2 * Math.sqrt(1 + j - a - f); return this.set((c + h) / s, (g + i) / s, 0.25 * s, (d - b) / s); }
   constructor(public x = 0, public y = 0, public z = 0, public w = 1) {} set(x: number, y: number, z: number, w: number) { this.x = x; this.y = y; this.z = z; this.w = w; return this; } copy(q: Quaternion) { return this.set(q.x, q.y, q.z, q.w); } clone() { return new Quaternion(this.x, this.y, this.z, this.w); } invert() { this.x *= -1; this.y *= -1; this.z *= -1; return this; }
   multiply(b: Quaternion) { const a = this; return this.set(a.x * b.w + a.w * b.x + a.y * b.z - a.z * b.y, a.y * b.w + a.w * b.y + a.z * b.x - a.x * b.z, a.z * b.w + a.w * b.z + a.x * b.y - a.y * b.x, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z); }
   setFromUnitVectors(a: Vector3, b: Vector3) { let w = a.dot(b) + 1; const c = new Vector3().crossVectors(a, b); if (w < 1e-6) { w = 0; c.set(0, -1, 0); } const l = Math.hypot(c.x, c.y, c.z, w) || 1; return this.set(c.x / l, c.y / l, c.z / l, w / l); }
   setFromEuler(e: Euler) { const A = { X: new Quaternion(Math.sin(e.x / 2), 0, 0, Math.cos(e.x / 2)), Y: new Quaternion(0, Math.sin(e.y / 2), 0, Math.cos(e.y / 2)), Z: new Quaternion(0, 0, Math.sin(e.z / 2), Math.cos(e.z / 2)) } as any; return this.copy(A[e.order[0]].multiply(A[e.order[1]]).multiply(A[e.order[2]])); }
 }
 export class Matrix4 {
+  identity() { this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; return this; }
+  makeTranslation(x: number, y: number, z: number) { this.identity(); this.elements[12] = x; this.elements[13] = y; this.elements[14] = z; return this; }
+  makeRotationX(a: number) { const c = Math.cos(a), s = Math.sin(a); this.identity(); this.elements[5] = c; this.elements[6] = s; this.elements[9] = -s; this.elements[10] = c; return this; }
+  makeBasis(x: Vector3, y: Vector3, z: Vector3) { this.elements = [x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1]; return this; }
   elements: number[] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   clone() { const m = new Matrix4(); m.elements = this.elements.slice(); return m; } copy(m: Matrix4) { this.elements = m.elements.slice(); return this; }
   compose(p: Vector3, q: Quaternion, s: Vector3) { const x = new Vector3(s.x, 0, 0).applyQuaternion(q), y = new Vector3(0, s.y, 0).applyQuaternion(q), z = new Vector3(0, 0, s.z).applyQuaternion(q); this.elements = [x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, p.x, p.y, p.z, 1]; return this; }
@@ -54,10 +65,10 @@ export class Camera extends Object3D {
 }
 export class PerspectiveCamera extends Camera { isPerspectiveCamera = true; constructor(public fov = 50, public aspect = 1, public near = 0.1, public far = 2000) { super(); this.updateProjectionMatrix(); } updateProjectionMatrix() { const f = 1 / Math.tan((this.fov * Math.PI) / 360), n = this.near, r = this.far; this.projectionMatrix.elements = [f / this.aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, (2 * r * n) / (n - r), 0]; this.projectionMatrixInverse.copy(this.projectionMatrix).invert(); } }
 export class OrthographicCamera extends Camera { constructor(l = -1, r = 1, t = 1, b = -1, n = 0.1, f = 2000) { super(); this.projectionMatrix.elements = [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]; this.projectionMatrixInverse.copy(this.projectionMatrix).invert(); } }
-export class BufferAttribute { buf: WebGLBuffer | null = null; ver = 0; up = -1; constructor(public array: any, public itemSize: number) {} get count() { return this.array.length / this.itemSize; } set needsUpdate(_: boolean) { this.ver++; } }
+export class BufferAttribute { buf: WebGLBuffer | null = null; ver = 0; up = -1; constructor(public array: any, public itemSize: number, public normalized = false) {} get count() { return this.array.length / this.itemSize; } set needsUpdate(_: boolean) { this.ver++; } }
 export class Float32BufferAttribute extends BufferAttribute { constructor(a: ArrayLike<number>, n: number) { super(new Float32Array(a), n); } } export class Uint32BufferAttribute extends BufferAttribute { constructor(a: ArrayLike<number>, n: number) { super(new Uint32Array(a), n); } }
 export class InstancedBufferAttribute extends BufferAttribute { isInstancedBufferAttribute = true; }
-export class Box3 { min = new Vector3(Infinity, Infinity, Infinity); max = new Vector3(-Infinity, -Infinity, -Infinity); getCenter(t: Vector3) { return t.set((this.min.x + this.max.x) / 2, (this.min.y + this.max.y) / 2, (this.min.z + this.max.z) / 2); } getSize(t: Vector3) { return t.set(this.max.x - this.min.x, this.max.y - this.min.y, this.max.z - this.min.z); } }
+export class Box3 { applyMatrix4(m: any) { const a = this.min.clone().applyMatrix4(m), b = this.max.clone().applyMatrix4(m); this.min.set(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.min(a.z, b.z)); this.max.set(Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z)); return this; } clone() { const b = new Box3(); b.min.set(this.min.x, this.min.y, this.min.z); b.max.set(this.max.x, this.max.y, this.max.z); return b; } union(o: Box3) { this.min.set(Math.min(this.min.x, o.min.x), Math.min(this.min.y, o.min.y), Math.min(this.min.z, o.min.z)); this.max.set(Math.max(this.max.x, o.max.x), Math.max(this.max.y, o.max.y), Math.max(this.max.z, o.max.z)); return this; }  min = new Vector3(Infinity, Infinity, Infinity); max = new Vector3(-Infinity, -Infinity, -Infinity); getCenter(t: Vector3) { return t.set((this.min.x + this.max.x) / 2, (this.min.y + this.max.y) / 2, (this.min.z + this.max.z) / 2); } getSize(t: Vector3) { return t.set(this.max.x - this.min.x, this.max.y - this.min.y, this.max.z - this.min.z); } }
 export class BufferGeometry {
   attributes: Record<string, BufferAttribute> = {}; index: BufferAttribute | null = null; boundingBox: Box3 | null = null; vaos = new Map<any, any>(); gl: any = null;
   setAttribute(n: string, a: BufferAttribute) { this.attributes[n] = a; return this; } setIndex(i: BufferAttribute | number[]) { this.index = Array.isArray(i) ? new Uint32BufferAttribute(i, 1) : i; return this; }
@@ -67,7 +78,7 @@ export class BufferGeometry {
 export class Material { side: Side = 0; depthWrite = true; }
 export class RawShaderMaterial extends Material { vertexShader = ''; fragmentShader = ''; uniforms: any = {}; defines: any = {}; glslVersion = GLSL3; prog: any = null; constructor(o: any) { super(); Object.assign(this, o); } }
 export class Mesh extends Object3D { isMesh = true; constructor(public geometry: BufferGeometry = new BufferGeometry(), public material: Material = new Material()) { super(); } }
-export class InstancedMesh extends Mesh { isInstancedMesh = true; instanceMatrix: InstancedBufferAttribute; constructor(g: BufferGeometry, m: Material, public count: number) { super(g, m); this.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16); } setMatrixAt(k: number, m: Matrix4) { this.instanceMatrix.array.set(m.elements, k * 16); } dispose() {} }
+export class InstancedMesh extends Mesh { computeBoundingSphere() {} isInstancedMesh = true; instanceMatrix: InstancedBufferAttribute; constructor(g: BufferGeometry, m: Material, public count: number) { super(g, m); this.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16); } setMatrixAt(k: number, m: Matrix4) { this.instanceMatrix.array.set(m.elements, k * 16); } dispose() {} }
 export class Texture { flipY = true; generateMipmaps = true; minFilter = 1008; magFilter = 1006; wrapS = 1001; wrapT = 1001; format = 1023; type = 1009; anisotropy = 1; ver = 0; up = -1; tex: any = null; target = 0; w = 0; h = 0; d = 0; constructor(public image: any = null) {} set needsUpdate(_: boolean) { this.ver++; } dispose() {} }
 export class DataTexture extends Texture { constructor(a: any, w: number, h: number, f = 1023, t = 1009) { super(a); this.w = w; this.h = h; this.format = f; this.type = t; this.flipY = false; this.generateMipmaps = false; this.minFilter = this.magFilter = 1003; } }
 export class DataArrayTexture extends DataTexture { constructor(a: any, w: number, h: number, d: number) { super(a, w, h); this.d = d; } }
@@ -98,3 +109,5 @@ export class WebGLRenderer {
     }
   }
 }
+
+export class PlaneGeometry extends BufferGeometry { constructor(w = 1, h = 1) { super(); this.setAttribute('position', new Float32BufferAttribute([-w / 2, h / 2, 0, w / 2, h / 2, 0, -w / 2, -h / 2, 0, w / 2, -h / 2, 0], 3)); this.setAttribute('uv', new Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); this.setIndex([0, 2, 1, 2, 3, 1]); } }

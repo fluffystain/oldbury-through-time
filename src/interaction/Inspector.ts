@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { livingObject } from '../living/objects';
 import { buildModel } from '../world/Models';
 import { clamp } from '../world/util';
 import type { World } from '../world/World';
@@ -6,7 +7,7 @@ import type { Artifact } from './HotspotManager';
 
 /** Turntable for one object, drawn by the same renderer so the walk pose is never disturbed. */
 export class Inspector {
-  open: Artifact | null = null; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(32, 1, 0.05, 50); private pivot = new THREE.Group(); private mesh: THREE.Mesh | null = null;
+  open: Artifact | null = null; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(32, 1, 0.05, 50); private pivot = new THREE.Group(); private mesh: THREE.Object3D | null = null; private owned = false;
   yaw = 0.6; pitch = 0.32; zoom = 1; private spin = true; private ptr = new Map<number, [number, number]>(); private pinch = 0;
   constructor(private w: World, private stage: HTMLElement) {
     this.scene.add(this.pivot);
@@ -23,14 +24,19 @@ export class Inspector {
   }
   turn(a: number, b: number) { this.yaw += a; this.pitch = clamp(this.pitch + b, -1.2, 1.35); }
   scaleBy(k: number) { this.zoom = clamp(this.zoom * k, 0.6, 3.2); }
+  /** objects registered at run time (people, prints) by artefact id */
+  custom = new Map<string, () => THREE.Object3D>();
   show(a: Artifact, reduced: boolean) {
-    this.clear(); this.open = a; const tim = this.w.current.timber as THREE.Mesh | null, g = buildModel(a.model, this.w.current.terrain, tim ? tim.geometry : null);
-    g.computeBoundingBox(); const b = g.boundingBox!, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
-    this.mesh = new THREE.Mesh(g, this.w.m.inspect); this.mesh.position.copy(c).multiplyScalar(-1); this.pivot.add(this.mesh); this.pivot.scale.setScalar(2 / s.length());
-    const face: Record<string, [number, number]> = { 'section-1938': [-1.25, 0.12], 'section-1984': [-1.25, 0.12], revetment: [2.75, 0.12], robbed: [2.75, 0.2], bank: [0.75, 0.3], 'gate-block': [0.5, 0.6], socket: [0.35, 0.8], timber: [2.75, 0.12], 'iron-sherd': [0.25, 0.05], 'roman-sherd': [0.25, 0.05], postpit: [2.8, 0.25], report: [0.4, 0.95], photo: [0.3, 1.0], 'kit-1984': [0.35, 0.95], 'survey-1938': [0.35, 0.9], quern: [0.4, 0.75] };
-    [this.yaw, this.pitch] = face[a.model] ?? [0.5, 0.35]; this.zoom = 1; this.spin = !reduced;
+    this.clear(); this.open = a; const tim = this.w.current.timber as THREE.Mesh | null; let o = this.custom.get(a.id)?.() ?? livingObject(a.model, this.w.m); this.owned = false;
+    if (!o) { const g = buildModel(a.model, this.w.current.terrain, tim ? tim.geometry : null); o = new THREE.Mesh(g, this.w.m.inspect); this.owned = g !== tim?.geometry; }
+    const b = new THREE.Box3();
+    o.updateMatrixWorld(true); o.traverse((q) => { const g = (q as THREE.Mesh).geometry; if (g) { g.computeBoundingBox(); b.union(g.boundingBox!.clone().applyMatrix4(q.matrixWorld)); } });
+    const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    this.mesh = o; o.position.copy(c).multiplyScalar(-1); this.pivot.add(o); this.pivot.scale.setScalar(2 / s.length());
+    const face: Record<string, [number, number]> = { 'section-1938': [-1.25, 0.12], 'section-1984': [-1.25, 0.12], revetment: [2.75, 0.12], robbed: [2.75, 0.2], bank: [0.75, 0.3], 'gate-block': [0.5, 0.6], socket: [0.35, 0.8], timber: [2.75, 0.12], 'iron-sherd': [0.25, 0.05], 'roman-sherd': [0.25, 0.05], postpit: [2.8, 0.25], report: [0.4, 0.95], photo: [0.3, 1.0], 'kit-1984': [0.35, 0.95], 'survey-1938': [0.35, 0.9], quern: [0.4, 0.75], person: [0.25, 0.06], archive: [0, 0], 'ia-sickle': [0.2, 1.0], 'ia-comb': [0.6, 0.9] };
+    [this.yaw, this.pitch] = face[a.model] ?? [0.5, 0.35]; this.zoom = a.model === 'archive' ? 1.25 : 1; this.spin = !reduced && a.model !== 'archive';
   }
-  clear() { if (this.mesh) { this.pivot.remove(this.mesh); if (this.mesh.geometry !== (this.w.current.timber as THREE.Mesh | null)?.geometry) this.mesh.geometry.dispose(); this.mesh = null; } this.open = null; }
+  clear() { if (this.mesh) { this.pivot.remove(this.mesh); if (this.owned) (this.mesh as THREE.Mesh).geometry.dispose(); this.mesh = null; } this.open = null; }
   render(dt: number) {
     const R = this.w.renderer, r = this.stage.getBoundingClientRect(), H = window.innerHeight; if (this.spin) this.yaw += dt * 0.22;
     this.pivot.rotation.set(this.pitch, this.yaw, 0, 'XYZ'); this.cam.aspect = r.width / Math.max(1, r.height); const d = 3.75 / Math.min(1, this.cam.aspect * 1.05) / this.zoom; this.cam.position.set(0, 0, d); this.cam.updateProjectionMatrix();

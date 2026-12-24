@@ -1,6 +1,10 @@
-# Oldbury Through Time: north-east gate
+# Oldbury Through Time
 
-A walkable 3D reconstruction of the north-east gateway of Oldbury hillfort, near Ightham in Kent. Five periods (Iron Age, Roman, 1938, 1984, Present) share one model of the ground and three viewpoints (Exterior, Gate, Interior). 22 objects can be picked out, turned in 3D and checked against their sources.
+A walkable 3D reconstruction of Oldbury hillfort, near Ightham in Kent, with a detailed north-east gateway. Six periods (Iron Age, Roman, 1938, 1984, Present, and a Living Iron Age interpretation) share one model of the ground. Objects can be picked out, turned in 3D and checked against their sources.
+
+- **Whole hillfort:** open **Map** to travel to seven places, or walk, jog and use **Aerial view**.
+- **Living Iron Age:** roundhouses you can enter, villagers at work, cattle, sheep and pigs. It is an interpretation, not a finding.
+- **1984:** with the private files in place, two excavators dig beside the gate and 18 pictures are hidden around the site.
 
 **This is an illustration, not a survey.** The ground is hand-built, not lidar. See [Limitations](#limitations).
 
@@ -19,6 +23,17 @@ npx playwright install chromium && npm run test:browser   # acceptance tests aga
 
 Once `package-lock.json` is committed, use `npm ci` in place of `npm install`. The lockfile is missing because this project was built where packages could not be downloaded.
 
+## The private files (likenesses and photographs)
+
+These are kept out of Git on purpose. To build a copy that has them:
+
+```bash
+python3 -I tools/prepare_private.py <unzipped character pack> <photo list.json>   # writes public/private/
+npm run dev
+```
+
+A build made from the repository alone (including the GitHub Pages one) has no likenesses or photographs, and the 1984 view says so. Do not publish `public/private/`, or a `dist/` built with it, without permission from the people shown and the owners of the pictures.
+
 ## Put it on GitHub Pages
 
 Open the repository's **Settings > Pages** and set **Source** to **GitHub Actions**, then run the workflow from the **Actions** tab. Until then the deploy step fails, but the build and test steps still run. After that, each push to `main` tests, builds and deploys. The build uses relative paths, so it works at `https://<you>.github.io/<repo>/` without editing.
@@ -30,7 +45,8 @@ Open the repository's **Settings > Pages** and set **Source** to **GitHub Action
 | Look | Drag | Drag |
 | Walk | W A S D or arrow keys; double-click the ground | Thumb pad, or tap the ground |
 | Turn | Q and E, or left and right arrows | Drag |
-| Period | 1 to 5 | Bottom row |
+| Period | 1 to 6 | Bottom row |
+| Jog, aerial view | Shift; F, then R and C to rise and sink | Jog, Aerial view buttons |
 | Viewpoint | 8, 9, 0 | Row above it |
 | Inspect | Click a marker or object, or use Objects | Tap |
 | Evidence | V | Evidence button |
@@ -47,7 +63,7 @@ Open the site in the headset's browser and select **Enter VR**. The button only 
 | Press a button, open a marker, jump to a spot | Point and pull the trigger (or pinch with hand tracking) |
 | Menu: periods, viewpoints, evidence colours, leave VR | A, B, X or Y, or trigger while pointing at the sky |
 
-Detail is set to Low on headsets unless you choose otherwise in Settings. With hands only there are no sticks, so move by pinching at the ground or with the **Jump to** buttons. The period photo looks and the map are not in the headset menu.
+Detail is set to Low on headsets unless you choose otherwise in Settings. With hands only there are no sticks, so move by pinching at the ground or with the **Jump to** buttons. The period photo looks and the site map are not in the headset menu.
 
 Add `#1938-gate`, `#iron-age-exterior` and so on to the address to link to one view.
 
@@ -75,6 +91,6 @@ Add `#1938-gate`, `#iron-age-exterior` and so on to the address to link to one v
 
 ## Layout
 
-`src/world` terrain, eras, camera, light, materials, vegetation and structures. `src/interaction` input, hotspots, inspector. `src/ui` interface. `src/data` all text, viewpoints and evidence classes. `tools` texture generator, terrain import, offline build. `tests` checks and stand-in.
+`src/fort` whole-hillfort plan, heights and terrain tiles. `src/living` the imagined settlement. `src/people` rig, excavators and pictures. `src/world` terrain, eras, camera, light, materials, vegetation and structures. `src/interaction` input, hotspots, inspector. `src/ui` interface. `src/data` all text, viewpoints and evidence classes. `tools` texture generator, terrain import, offline build. `tests` checks and stand-in.
 
 Oldbury hillfort is a Scheduled Monument (1007458). Do not dig, detect or remove anything there.

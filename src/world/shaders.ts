@@ -191,6 +191,11 @@ void main(){
     vec3 trees = vec3(.055,.07,.026)*(.5+1.1*fb(p*.16));
     alb = mix(field, trees, wood); nn = normalize(n+wood*vec3(fb(p*.14)-.47,0.,fb(p*.14+9.)-.47)*2.);
   }
+  /* from far off the tiled photographs repeat visibly: fade to their average colour, broken up by broad noise */
+  float far = smoothstep(45.,170.,dist);
+  if(far>0.){ vec3 ag = lin(textureLod(uAlb,vec3(.5,.5,1.),12.).rgb)*uGrassTint, as_ = lin(textureLod(uAlb,vec3(.5,.5,0.),12.).rgb)*uSoilTint, al = lin(textureLod(uAlb,vec3(.5,.5,2.),12.).rgb)*uLitterTint;
+    vec3 flatc = (ag*mix(vec3(.75,.85,.65), vec3(1.3,1.15,.95), smoothstep(.3,.7,fb(p*.035+3.)))*w.x + al*w.y + as_*w.z)*(.82+.36*fb(p*.16));
+    if(uFarFields==0.){ alb = mix(alb, flatc, far*(1.-w.w)); nn = normalize(mix(nn, n, far*.8)); } }
   n = normalize(mat3(modelMatrix)*n); nn = normalize(mat3(modelMatrix)*nn);
   float sh = shadowAt(vW,n);
   vec3 c = light(alb, nn, vW, vA.x*mix(.55,1.,h), .06*w.z+.1*w.y, .12*w.x, sh);

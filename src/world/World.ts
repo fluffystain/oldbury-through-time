@@ -3,7 +3,8 @@ import { CameraController } from './CameraController';
 import { EraManager, EraScene } from './EraManager';
 import { Lighting } from './Lighting';
 import { loadTextures, Materials } from './Materials';
-import { EraId, farGeometry, Heightmap, setDem } from './Terrain';
+import { EraId, FIELD_N, FIELD_SIZE, Heightmap, setDem } from './Terrain';
+import { MOODS } from './Lighting';
 import { surface } from './util';
 import { Quality, Vegetation } from './Vegetation';
 
@@ -22,7 +23,6 @@ export class World {
     const tex = await loadTextures(base, this.q.tex, (f) => onProgress(f * 0.6, 'Loading sandstone, soil and leaves'));
     this.m = new Materials(tex.albedo, tex.normal, tex.leaf);
     this.site.rotation.y = -BEARING; this.site.updateMatrixWorld(true); this.scene.add(this.site);
-    const far = new THREE.Mesh(farGeometry(), this.m.far); far.frustumCulled = false; this.site.add(far);
     const dome = surface(32, 16, (u, v) => { const a = u * 6.28319, b = (v - 0.12) * Math.PI * 0.568; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; }), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(dome.p, 3)); g.setIndex(dome.i);
     const sky = new THREE.Mesh(g, this.m.sky); sky.frustumCulled = false; sky.renderOrder = 10; this.m.sky.side = THREE.DoubleSide; this.scene.add(sky);
@@ -38,10 +38,39 @@ export class World {
   show(id: EraId): EraScene {
     const e = this.eras.get(id); if (this.current && this.current !== e) this.current.group.removeFromParent();
     this.current = e; if (!e.group.parent) this.site.add(e.group); if (e.timber) e.timber.visible = this.timberOn;
-    const u = this.m.grass.uniforms; u.uField.value = e.field; u.uFieldBox.value.set(...e.box);
-    this.light.apply(id); return e;
+    this.light.apply(id); this.refresh(true); return e;
   }
-  bake() { this.light.bake(this.renderer, this.scene); }
+  private field: THREE.DataTexture | null = null; private box: [number, number, number, number] = [0, 0, 1, 1];
+  private growing: { rows: Generator<void, THREE.DataTexture>; box: [number, number, number, number] } | null = null;
+  private eyeSite(): [number, number] { return this.walker ? [this.walker.x, this.walker.z] : [0, -12]; }
+  /** bring grass, levels of detail and the shadow focus up to the visitor at once */
+  refresh(now: boolean) {
+    const [x, z] = this.eyeSite(), e = this.current; this.growing = null;
+    e.land.update(x, z, now ? 12 : 1);
+    const box: [number, number, number, number] = [x - FIELD_SIZE / 2, z - FIELD_SIZE / 2, FIELD_SIZE, FIELD_SIZE];
+    this.setField(e.terrain.field(box, FIELD_N), box); this.focusShadow(x, z);
+  }
+  private setField(t: THREE.DataTexture, box: [number, number, number, number]) {
+    this.field?.dispose(); this.field = t; this.box = box; const u = this.m.grass.uniforms; u.uField.value = t; u.uFieldBox.value.set(...box);
+  }
+  private focusShadow(x: number, z: number) { const gate = Math.hypot(x, z + 5) < 20; this.light.focus = gate ? [0, 0, -5] : [x, this.current.terrain.height(x, z), z]; }
+  /** once a frame: keep the near world detailed as the visitor moves */
+  follow(dt: number) {
+    const c = this.walker, e = this.current, x = c.x, z = c.z, alt = c.alt;
+    let dirty = e.land.update(x, z, 1) && alt < 60;
+    if (this.growing) { let r = this.growing.rows.next(); for (let k = 0; k < 2 && !r.done; k++) r = this.growing.rows.next(); if (r.done) { this.setField(r.value, this.growing.box); this.growing = null; } }
+    else if (alt < 12 && (Math.abs(x - this.box[0] - FIELD_SIZE / 2) > 7 || Math.abs(z - this.box[1] - FIELD_SIZE / 2) > 7)) {
+      const box: [number, number, number, number] = [x - FIELD_SIZE / 2, z - FIELD_SIZE / 2, FIELD_SIZE, FIELD_SIZE]; this.growing = { rows: e.terrain.fieldRows(box, FIELD_N), box };
+    }
+    this.veg.grassMesh.visible = alt < 14;
+    const f = this.light.focus, far = Math.hypot(x - f[0], z - f[2]) > (Math.hypot(x, z + 5) < 20 ? 40 : 18);
+    this.since += dt; if ((far || dirty) && this.since > 0.6) { this.focusShadow(x, z); this.since = 0; this.bake(); }
+    // clearer air and a farther near plane from above, so the whole hill reads
+    this.m.shared.uFog.value = MOODS[e.id].density / (1 + Math.max(0, alt - 3) / 45);
+    const near = alt > 25 ? 1 : 0.08; if (this.camera.near !== near) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
+  }
+  private since = 0;
+  bake() { const g = this.veg.grassMesh, v = g.visible; this.light.bake(this.renderer, this.scene); g.visible = v; }
   setTimber(on: boolean) { this.timberOn = on; if (this.current.timber) { this.current.timber.visible = on; this.light.bake(this.renderer, this.scene); } }
   resize() {
     if ((this.renderer as unknown as { xr?: { isPresenting: boolean } }).xr?.isPresenting) return; // the headset owns the size

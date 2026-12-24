@@ -1,8 +1,20 @@
 import * as THREE from 'three';
 import { clamp, EV, fbm, lerp, smin, smooth, vnoise } from './util';
+import { lineDist, OLD_ROAD, toWorld, TRACKS } from '../fort/geo';
+import { bankAt, ditchAt, inFort, ramparts } from '../fort/heights';
 
-export type EraId = 'iron-age' | 'roman' | '1938' | '1984' | 'present';
-export const ERA_IDS: EraId[] = ['iron-age', 'roman', '1938', '1984', 'present'];
+export type BaseEra = 'iron-age' | 'roman' | '1938' | '1984' | 'present';
+export type EraId = BaseEra | 'living';
+export const ERA_IDS: EraId[] = ['iron-age', 'roman', '1938', '1984', 'present', 'living'];
+/** how much taller the banks and deeper the ditches of the whole circuit are than today */
+export const SCALE: Record<BaseEra, [number, number]> = { 'iron-age': [1.5, 1.5], roman: [1.25, 1.2], '1938': [1, 1], '1984': [1, 1], present: [1, 1] };
+/** 0 inside the detailed gate model, 1 where the whole-fort ground takes over (site metres) */
+export const outerness = (x: number, z: number) => smooth(62, 92, Math.max(Math.abs(x), Math.abs(z)));
+/** paths worn across the interior (world metres): distance to the nearest */
+export const trackDistance = (X: number, Z: number) => Math.min(lineDist(X, Z, OLD_ROAD), ...TRACKS.map((t) => lineDist(X, Z, t)));
+/** places where the living interpretation has trodden earth or fields: filled in by the settlement layout */
+export const GROUND = { yards: [] as [number, number, number][], fields: [] as [number, number, number, number, number][] };
+export function inField(x: number, z: number): boolean { return GROUND.fields.some(([a, b, w, d, t]) => { const c = Math.cos(t), s = Math.sin(t), u = (x - a) * c - (z - b) * s, v = (x - a) * s + (z - b) * c; return Math.abs(u) < w / 2 && Math.abs(v) < d / 2; }); }
 
 /**
  * SITE AXES (inside the rotated site group), in metres:
@@ -84,10 +96,21 @@ export function trenchFloor(x: number, z: number, t: Trench): number {
 }
 
 export class Terrain {
-  constructor(public era: EraId) {}
+  readonly era: BaseEra; readonly living: boolean;
+  /** the living interpretation stands on exactly the same earthworks as the conservative Iron Age */
+  constructor(id: EraId) { this.living = id === 'living'; this.era = id === 'living' ? 'iron-age' : id; }
+
+  private outer(x: number, z: number): number {
+    const [X, Z] = toWorld(x, z), [kb, kd] = SCALE[this.era];
+    return ramparts(X, Z, kb, kd) - 0.18 * (1 - smooth(0.5, 2.6, trackDistance(X, Z))) * (inFort(X, Z) ? 1 : 0) + fbm(x * 0.35, z * 0.35, 3) * 0.08;
+  }
 
   /** ground before any trench was dug */
   surface(x: number, z: number): number {
+    const k = outerness(x, z); if (k >= 1) return this.outer(x, z);
+    const h = this.local(x, z); return k > 0 ? lerp(h, this.outer(x, z), k) : h;
+  }
+  private local(x: number, z: number): number {
     const E = this.era; if (DEM && E === 'present') return sampleDem(DEM, x, z); // exactly the survey, no invented detail
     let h = natural(x, z) + bank(x, z, E) + ditch(x, z, E);
     const p = Math.abs(x - pathX(z)), worn = E === 'iron-age' ? 0.24 : E === 'roman' ? 0.16 : E === 'present' ? 0.2 : 0.1;
@@ -118,6 +141,29 @@ export class Terrain {
 
   /** splat weights: grass, litter, soil, rock */
   splat(x: number, z: number, slope: number): [number, number, number, number] {
+    const k = outerness(x, z), [g, l, s, r] = k < 1 ? this.localSplat(x, z, slope) : [0, 0, 0, 0];
+    let out: [number, number, number, number] = [g, l, s, r];
+    if (k > 0) { const o = this.outerSplat(x, z, slope); out = [lerp(g, o[0], k), lerp(l, o[1], k), lerp(s, o[2], k), lerp(r, o[3], k)]; }
+    if (this.living) out = this.trodden(x, z, out);
+    return out;
+  }
+  private trodden(x: number, z: number, [g, l, s, r]: [number, number, number, number]): [number, number, number, number] {
+    let y = 0; for (const [a, b, R] of GROUND.yards) y = Math.max(y, 1 - smooth(R * 0.6, R, Math.hypot(x - a, z - b) + fbm(x * 0.6, z * 0.6, 2) * 1.6));
+    if (inField(x, z)) return [0.05, 0, 1.2, 0];
+    return [g * (1 - y * 0.9), l * (1 - y), s + y * 1.3, r];
+  }
+  private outerSplat(x: number, z: number, slope: number): [number, number, number, number] {
+    const [X, Z] = toWorld(x, z), E = this.era, inside = inFort(X, Z), n = fbm(X * 0.05 + 5, Z * 0.05, 3), steep = smooth(0.5, 1.0, slope);
+    const work = bankAt(X, Z) - ditchAt(X, Z), path = inside ? 1 - smooth(0.7, 2.4, trackDistance(X, Z) + fbm(x * 0.9, z * 0.9, 2) * 0.6) : 0;
+    let g = 1, l = 0, s = path * 1.7, r = steep * 0.5;
+    if (E === 'present') { l = 0.9 + n * 0.5; g = 0.45 - n * 0.4; }
+    else if (E === '1938' || E === '1984') { l = 0.4 + n * 0.5; g = 0.75 - n * 0.3; }
+    else if (E === 'roman') { s += smooth(0.2, 0.6, n) * 0.6; l = 0.15; }
+    else { s += smooth(0.15, 0.55, n) * 0.5 + smooth(0.6, 2.2, work) * 1.3; g -= smooth(0.6, 2.2, work) * 0.6; r += smooth(0.8, 2.4, ditchAt(X, Z) * -1) * 0.25; }
+    s += steep * 0.9; g -= steep * 0.5;
+    return [clamp(g), clamp(l), clamp(s), clamp(r)];
+  }
+  private localSplat(x: number, z: number, slope: number): [number, number, number, number] {
     const E = this.era, p = Math.abs(x - pathX(z)) + fbm(x * 0.9, z * 0.9, 3) * 0.55, n = fbm(x * 0.21 + 5, z * 0.21, 3);
     let path = 1 - smooth(0.45, E === 'present' ? 1.35 : E === 'iron-age' ? 2.1 : 1.6, p);
     if (Math.abs(z) < 5 && (E === 'iron-age')) path = Math.max(path, 1 - smooth(1.7, 2.6, Math.abs(x)));
@@ -161,12 +207,17 @@ export class Terrain {
     return cut.sort((p, q) => p - q);
   }
 
-  build(fine: number): { geometry: THREE.BufferGeometry; field: THREE.DataTexture; box: [number, number, number, number] } {
+  build(fine: number): { geometry: THREE.BufferGeometry } {
     const xs: number[] = [], zs: number[] = [];
     if (this.era === '1938') { const c = CLEAR_1938, t = TRENCH_1938; xs.push(c.x0, c.x1, t.x0, t.x1); zs.push(c.z0, c.z1, t.z0, t.z1); }
     if (this.era === '1984') { const t = TRENCH_1984, u = EXT_1984; xs.push(t.x0, t.x1, u.x0, u.x1); zs.push(t.z0, t.z1, u.z0); }
     if (this.era === 'iron-age' || this.era === 'roman') { xs.push(-GATE.half, GATE.half); zs.push(GATE.revetZ); }
-    const X = this.axis(95, xs, fine, -24, 24), Z = this.axis(95, zs, fine, -30, 24), nx = X.length, nz = Z.length;
+    return { geometry: this.mesh(this.axis(95, xs, fine, -24, 24), this.axis(95, zs, fine, -30, 24)) };
+  }
+
+  /** ground mesh on any grid of site coordinates; skirt>0 hangs an edge that hides joins between levels of detail */
+  mesh(X: number[], Z: number[], skirt = 0): THREE.BufferGeometry {
+    const nx = X.length, nz = Z.length;
     const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), sp = new Float32Array(nx * nz * 4), ax = new Float32Array(nx * nz * 2);
     const H = new Float32Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = this.height(X[i], Z[j]);
@@ -184,44 +235,59 @@ export class Terrain {
     }
     const idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
+    let P = pos, N = nor, S = sp, A = ax, I = idx;
+    if (skirt > 0) {
+      const edge: number[] = [];
+      for (let i = 0; i < nx - 1; i++) edge.push(i); for (let j = 0; j < nz - 1; j++) edge.push(j * nx + nx - 1);
+      for (let i = nx - 1; i > 0; i--) edge.push((nz - 1) * nx + i); for (let j = nz - 1; j > 0; j--) edge.push(j * nx);
+      const n = nx * nz, grow = (a: Float32Array, s: number) => { const b = new Float32Array((n + edge.length) * s); b.set(a); edge.forEach((v, e) => b.set(a.subarray(v * s, v * s + s), (n + e) * s)); return b; };
+      P = grow(pos, 3); N = grow(nor, 3); S = grow(sp, 4); A = grow(ax, 2); I = new Uint32Array(idx.length + edge.length * 6); I.set(idx);
+      edge.forEach((v, e) => { P[(n + e) * 3 + 1] -= skirt; const f = (e + 1) % edge.length, w = edge[f]; I.set([v, w, n + e, w, n + f, n + e], idx.length + e * 6); });
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('splat', new THREE.BufferAttribute(sp, 4)); g.setAttribute('aux', new THREE.BufferAttribute(ax, 2));
-    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
-    const field = this.field();
-    return { geometry: g, field, box: FIELD };
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    g.setAttribute('splat', new THREE.BufferAttribute(S, 4)); g.setAttribute('aux', new THREE.BufferAttribute(A, 2));
+    g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+    return g;
   }
 
   evidenceAt(x: number, z: number): number {
     if (this.isDug(x, z)) return EV.modern;
-    const on = Math.abs(bank(x, z, this.era)) + Math.abs(ditch(x, z, this.era)) > 0.28;
+    const [X, Z] = toWorld(x, z), k = outerness(x, z);
+    const on = (k < 0.5 ? Math.abs(bank(x, z, this.era)) + Math.abs(ditch(x, z, this.era)) : Math.abs(bankAt(X, Z)) + Math.abs(ditchAt(X, Z))) > 0.28;
+    if (this.living && inField(x, z)) return EV.hypothesis;
     if (!on) return EV.none;
     return this.era === 'iron-age' ? EV.reconstruction : this.era === 'roman' ? EV.hypothesis : EV.recorded;
   }
 
-  /** height + grass field read by the grass vertex shader: height, density, blade length, dryness */
-  private field(): THREE.DataTexture {
-    const n = 448, d = new Float32Array(n * n * 4), [x0, z0, w, h] = FIELD, E = this.era;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const x = x0 + (i / (n - 1)) * w, z = z0 + (j / (n - 1)) * h, H = this.height(x, z);
-      const sl = Math.hypot(this.height(x + 0.2, z) - H, this.height(x, z + 0.2) - H) / 0.2;
-      const s = this.splat(x, z, Math.min(2, sl)), patch = fbm(x * 0.13, z * 0.13 + 30, 3), k = (j * n + i) * 4;
-      let dens = clamp(s[0] * 1.15 - s[1] * 0.75 - s[2] * 0.75 - s[3]) * (sl > 1.7 ? 0 : 1), len = 0.2 + patch * 0.1, dry = 0.42 + patch * 0.5;
-      const bk = bank(x, z, E);
-      if (E === 'iron-age') { if (z < -12) len = 0.17 + patch * 0.2; if (z > 7) len = 0.11 + patch * 0.06; if (bk > 0.4) { len = 0.24; dry = 0.62; } }
-      if (E === 'roman') { len = 0.22 + patch * 0.2; dry = 0.5 + patch * 0.4; }
-      if (E === 'present') { len = 0.13 + patch * 0.07; dry = 0.22; dens *= z > 9 ? 1 : 0.75; }
-      if (E === '1938') { len = 0.17 + patch * 0.14; dry = 0.6; }
-      if (E === '1984') { len = 0.21 + patch * 0.16; dry = 0.46; }
-      if (this.isDug(x, z) || this.nearDig(x, z) || this.covered(x, z)) dens = 0;
-      d.set([H, dens, Math.max(0.05, len), clamp(dry, 0.05, 0.95)], k);
+  /** height + grass field read by the grass vertex shader: height, density, blade length, dryness.
+   *  A generator, so that a new patch round the visitor can be worked out over several frames. */
+  *fieldRows(box: [number, number, number, number], n: number): Generator<void, THREE.DataTexture> {
+    const d = new Float32Array(n * n * 4), [x0, z0, w, h] = box, E = this.era;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = x0 + (i / (n - 1)) * w, z = z0 + (j / (n - 1)) * h, H = this.height(x, z);
+        const sl = Math.hypot(this.height(x + 0.2, z) - H, this.height(x, z + 0.2) - H) / 0.2;
+        const s = this.splat(x, z, Math.min(2, sl)), patch = fbm(x * 0.13, z * 0.13 + 30, 3), k = (j * n + i) * 4;
+        let dens = clamp(s[0] * 1.15 - s[1] * 0.75 - s[2] * 0.75 - s[3]) * (sl > 1.7 ? 0 : 1), len = 0.2 + patch * 0.1, dry = 0.42 + patch * 0.5;
+        const bk = outerness(x, z) < 1 ? bank(x, z, E) : 0;
+        if (E === 'iron-age') { if (z < -12) len = 0.17 + patch * 0.2; if (z > 7) len = 0.11 + patch * 0.06; if (bk > 0.4) { len = 0.24; dry = 0.62; } }
+        if (E === 'roman') { len = 0.22 + patch * 0.2; dry = 0.5 + patch * 0.4; }
+        if (E === 'present') { len = 0.13 + patch * 0.07; dry = 0.22; dens *= z > 9 ? 1 : 0.75; }
+        if (E === '1938') { len = 0.17 + patch * 0.14; dry = 0.6; }
+        if (E === '1984') { len = 0.21 + patch * 0.16; dry = 0.46; }
+        if (this.isDug(x, z) || this.nearDig(x, z) || this.covered(x, z) || (this.living && inField(x, z))) dens = 0;
+        d.set([H, dens, Math.max(0.05, len), clamp(dry, 0.05, 0.95)], k);
+      }
+      if (j % 6 === 5) yield;
     }
     const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType);
     t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
     return t;
   }
+  field(box: [number, number, number, number], n: number): THREE.DataTexture { const g = this.fieldRows(box, n); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
 }
-export const FIELD: [number, number, number, number] = [-48, -52, 96, 96];
+export const FIELD_SIZE = 60, FIELD_N = 210;
 
 function rubbleFan(x: number, z: number): number {
   const ax = Math.abs(x);
@@ -233,26 +299,4 @@ function sampleDem(d: Heightmap, x: number, z: number): number {
   const u = clamp((x - d.x0) / d.step, 0, d.nx - 1.001), v = clamp((z - d.z0) / d.step, 0, d.nz - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
   const q = (p: number, r: number) => d.h[r * d.nx + p];
   return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b);
-}
-
-/** Large, coarse landscape beyond the model edge. Purely scenic. */
-export function farGeometry(): THREE.BufferGeometry {
-  const A = 128, R = 46, pos: number[] = [], nor: number[] = [], sp: number[] = [], ax: number[] = [], idx: number[] = [];
-  const f = (x: number, z: number) => {
-    const r = Math.hypot(x, z), near = natural(clamp(x, -95, 95), clamp(z, -95, 95)), k = smooth(80, 260, r), dir = z / r; // +1 interior
-    const low = dir < 0.35 ? lerp(-46, -4, smooth(-0.35, 0.35, dir)) : -4;
-    const hills = fbm(x * 0.0017 + 2, z * 0.0017, 4) * 46 + smooth(800, 2600, r) * 105 * (0.6 + 0.8 * vnoise(x * 0.0011, z * 0.0011 + 7));
-    return lerp(near - 0.35, low + hills, k);
-  };
-  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) {
-    const r = 78 * Math.pow(3400 / 78, j / R), a = (i / A) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, e = r * 0.02;
-    pos.push(x, f(x, z), z);
-    const dx = (f(x + e, z) - f(x - e, z)) / (2 * e), dz = (f(x, z + e) - f(x, z - e)) / (2 * e), l = Math.hypot(dx, 1, dz);
-    nor.push(-dx / l, 1 / l, -dz / l); sp.push(1, 0, 0, 0); ax.push(1, 0);
-    if (j < R && i < A) { const q = j * (A + 1) + i; idx.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('splat', new THREE.Float32BufferAttribute(sp, 4)); g.setAttribute('aux', new THREE.Float32BufferAttribute(ax, 2)); g.setIndex(new THREE.Uint32BufferAttribute(idx, 1));
-  return g;
 }

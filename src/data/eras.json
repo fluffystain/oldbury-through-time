@@ -1,17 +1,56 @@
 [
-  { "id": "iron-age", "label": "Iron Age", "short": "Iron Age", "date": "Illustrative snapshot, around 100 BC", "confidence": "Bank, ditch and stone facing are attested. The timber gate, heights and planting are inferred.",
+  {
+    "id": "iron-age",
+    "label": "Iron Age",
+    "short": "Iron Age",
+    "date": "Illustrative snapshot, around 100 BC",
+    "confidence": "Bank, ditch and stone facing are attested. The timber gate, heights and planting are inferred.",
     "summary": "A bank of sand and sandstone rubble with a rough stone face, a flat-bottomed ditch in front, and an entrance about 14 ft (4.3 m) wide between two gate posts. What stood on those posts is not known.",
-    "unknown": "Original height, the look of the gate, whether there was a palisade, vegetation, and where people lived inside. The date is contested: 1984 fieldwork suggested the 2nd to 1st century BC." },
-  { "id": "roman", "label": "Roman period", "short": "Roman", "date": "Broad Roman period, 1st to 3rd century AD", "confidence": "Mostly hypothesis. Later stone-robbing is an excavators' interpretation.",
+    "unknown": "Original height, the look of the gate, whether there was a palisade, vegetation, and where people lived inside. The date is contested: 1984 fieldwork suggested the 2nd to 1st century BC."
+  },
+  {
+    "id": "roman",
+    "label": "Roman period",
+    "short": "Roman",
+    "date": "Broad Roman period, 1st to 3rd century AD",
+    "confidence": "Mostly hypothesis. Later stone-robbing is an excavators' interpretation.",
     "summary": "An abandoned, weathering earthwork. Roman pottery was found high in the bank and in pits beyond the ditch, which the 1984 team read as possible quarrying or robbing of the defences.",
-    "unknown": "How far the bank had slumped, how much stone was taken, and when. No Roman fort, garrison or battle is shown because none is established here." },
-  { "id": "1938", "label": "1938 excavation", "short": "1938", "date": "Ward-Perkins campaign, 1938", "confidence": "The excavation is documented. The trench outlines here are approximate and not georeferenced.",
+    "unknown": "How far the bank had slumped, how much stone was taken, and when. No Roman fort, garrison or battle is shown because none is established here."
+  },
+  {
+    "id": "1938",
+    "label": "1938 excavation",
+    "short": "1938",
+    "date": "Ward-Perkins campaign, 1938",
+    "confidence": "The excavation is documented. The trench outlines here are approximate and not georeferenced.",
     "summary": "J. B. Ward-Perkins cut a section through the defences and cleared the gate, finding two post sockets 14 ft apart. The rampart in his section survived about 1.2 m high.",
-    "unknown": "Exact trench edges, spoil positions and kit. These need Figures 5 and 6 of the 1939 report to be georeferenced. The two-phase reading published then was later questioned." },
-  { "id": "1984", "label": "1984 excavation", "short": "1984", "date": "Thompson campaign, 27 July to 16 August 1984", "confidence": "Trench size and spacing are published. Its position in this model is approximate.",
+    "unknown": "Exact trench edges, spoil positions and kit. These need Figures 5 and 6 of the 1939 report to be georeferenced. The two-phase reading published then was later questioned."
+  },
+  {
+    "id": "1984",
+    "label": "1984 excavation",
+    "short": "1984",
+    "date": "Thompson campaign, 27 July to 16 August 1984",
+    "confidence": "Trench size and spacing are published. Its position in this model is approximate.",
     "summary": "F. H. Thompson's team cut a trench 3 m wide and 24 m long, 11.5 m south of the 1938 section. The bank stood 2.7 m high here, on a raft of sandstone rubble with a kerb at the back.",
-    "unknown": "Surveyed trench corners and the exact line of each layer. 2.7 m is the height that survived in 1984, not the original height." },
-  { "id": "present", "label": "Present day", "short": "Present", "date": "Woodland earthwork today", "confidence": "The monument is recorded and protected. This ground surface is illustrative, not surveyed.",
+    "unknown": "Surveyed trench corners and the exact line of each layer. 2.7 m is the height that survived in 1984, not the original height."
+  },
+  {
+    "id": "present",
+    "label": "Present day",
+    "short": "Present",
+    "date": "Woodland earthwork today",
+    "confidence": "The monument is recorded and protected. This ground surface is illustrative, not surveyed.",
     "summary": "Low, rounded earthworks under trees, softened by two thousand years of erosion and leaf fall. No ancient gate survives above ground.",
-    "unknown": "This model does not use lidar yet, so slopes, trees and paths are representative. Please do not dig or remove anything at the real site: it is a Scheduled Monument." }
+    "unknown": "This model does not use lidar yet, so slopes, trees and paths are representative. Please do not dig or remove anything at the real site: it is a Scheduled Monument."
+  },
+  {
+    "id": "living",
+    "label": "Iron Age — Living Interpretation (c.100 BC, illustrative)",
+    "short": "Living",
+    "date": "An imagined community, around 100 BC",
+    "confidence": "An archaeological interpretation, not a proven picture of Oldbury. Buildings, people, animals and layout are invented.",
+    "summary": "The same earthworks as the Iron Age view, filled with a working settlement. Excavation hints at hearths, pottery and iron-working inside the fort; most of what you see is borrowed from other sites.",
+    "unknown": "How many people lived here, where, for how long, and what their houses looked like. Settlement is described as short-lived and in the southern half of the fort."
+  }
 ]

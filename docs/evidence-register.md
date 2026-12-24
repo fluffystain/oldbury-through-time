@@ -27,3 +27,9 @@ Reviewed 23 December 2026 against the online text of each source. "Shown as" is 
 - **Coin.** The boards include a coin. It is left out because no Oldbury coin was verified.
 - **Concept boards.** They were used for mood only. No part of them is in the app.
 - **Ditch side facing the gate.** Historic England describes much of the north-east side as cliff without earthworks. This model covers only the gate, where the excavations record bank and ditch.
+
+## Whole hillfort and living interpretation
+
+- **Extent.** Historic England (1007458) gives about 49.3 ha. The outline here is traced by eye from a hand-drawn plan and scaled to about 1.35 km north to south. It is not georeferenced.
+- **Heights.** All ground away from published trench figures is illustrative. Environment Agency lidar could not be downloaded.
+- **Living settlement.** Historic England describes short-lived settlement in the southern half; Thompson's 1984 interim reports a hearth and possible hut site (1983), pottery of about 150 to 50 BC and signs of iron smelting. House plans, numbers, people, animals, crafts and layout are invented, with analogues from other sites named on each card. The imagined village is placed near the north-east gate so it can be visited on foot; that is not where the evidence points.

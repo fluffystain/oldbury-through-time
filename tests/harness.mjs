@@ -2,7 +2,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url); let pw; for (const p of ['playwright', process.env.PLAYWRIGHT_PATH].filter(Boolean)) { try { pw = require(p); break; } catch { /* next */ } }
 export const SUB = '/oldbury-through-time/';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.bin': 'application/octet-stream' };
 export function serve(dir) { return new Promise((res) => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (!u.startsWith(SUB)) { r.writeHead(404); return r.end(); } const f = path.join(dir, u.slice(SUB.length) || 'index.html'); if (!f.startsWith(dir) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1', () => res({ url: `http://127.0.0.1:${s.address().port}${SUB}`, close: () => s.close() })); }); }
 export async function launch() { if (!pw) throw new Error('playwright not found: run npm install, or set PLAYWRIGHT_PATH'); return pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); }
 export async function open(browser, url, { width = 1366, height = 768, quality = 'low', touch = false, hash = '', reduced = false } = {}) {

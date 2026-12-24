@@ -16,13 +16,13 @@ export class InputManager {
     const up = (e: PointerEvent, ok: boolean) => { const d = this.drag; if (!d || d.id !== e.pointerId) return; this.drag = null; el.classList.remove('dragging'); if (ok && !d.far) { const now = performance.now(), dbl = now - this.last < 350; this.last = dbl ? 0 : now; h.tap(e.clientX, e.clientY, e.pointerType !== 'mouse', dbl); } };
     el.addEventListener('pointerup', (e) => up(e, true)); el.addEventListener('pointercancel', (e) => up(e, false));
     window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target as HTMLElement, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Shift') cam.jog = true; const t = e.target as HTMLElement, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (h.key(k)) { e.preventDefault(); return; } if (h.blocked() || /INPUT|SELECT|TEXTAREA/.test(t.tagName)) return;
-      if (/^(Arrow|[wasdqe]$)/.test(k)) { if (k.startsWith('Arrow') && t.closest?.('[role=radiogroup]')) return; this.keys.add(k); e.preventDefault(); this.apply(); }
+      if (/^(Arrow|[wasdqerc]$)/.test(k)) { if (k.startsWith('Arrow') && t.closest?.('[role=radiogroup]')) return; this.keys.add(k); e.preventDefault(); this.apply(); }
     });
-    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.apply(); });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Shift') cam.jog = false; this.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); this.apply(); });
     window.addEventListener('blur', () => { this.keys.clear(); this.apply(); });
   }
   stop() { this.keys.clear(); this.apply(); }
-  private apply() { const k = (...a: string[]) => (a.some((q) => this.keys.has(q)) ? 1 : 0), m = this.cam.move; m.f = k('w', 'ArrowUp') - k('s', 'ArrowDown'); m.s = k('d') - k('a'); m.t = k('e', 'ArrowRight') - k('q', 'ArrowLeft'); }
+  private apply() { const k = (...a: string[]) => (a.some((q) => this.keys.has(q)) ? 1 : 0), m = this.cam.move; m.f = k('w', 'ArrowUp') - k('s', 'ArrowDown'); m.s = k('d') - k('a'); m.t = k('e', 'ArrowRight') - k('q', 'ArrowLeft'); m.u = k('r') - k('c'); }
 }

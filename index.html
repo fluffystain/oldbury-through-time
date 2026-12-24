@@ -17,7 +17,7 @@
 
 <header id="card" class="glass">
   <h1>Oldbury Through Time</h1>
-  <p class="site">North-east gate, Oldbury Hill, Kent</p>
+  <p class="site">Oldbury Hill, Kent</p>
   <button id="cardMore" type="button" aria-expanded="false" aria-controls="cardBody"><strong id="eraName"></strong><span id="eraDate"></span></button>
   <p id="eraConf"></p>
   <div id="cardBody" hidden><p id="eraSummary"></p><p><b>Not known:</b> <span id="eraUnknown"></span></p><p class="fine">The ground here is an illustrative surface. It is not surveyed and not lidar.</p></div>
@@ -34,7 +34,7 @@
 </nav>
 
 <section id="list" class="glass panel" hidden aria-label="Objects"><h2>Objects in this period</h2><ul></ul></section>
-<section id="map" class="glass panel" hidden aria-label="Orientation map"><h2>Where you are</h2><div id="mapbox"></div><p class="fine">Schematic of this model. Not surveyed. North is nominal.</p></section>
+<section id="map" class="glass panel" hidden aria-label="Map of the whole hillfort"><h2>The whole hillfort</h2><div id="mapbox"></div><p class="fine">Choose a number to travel there, or tap anywhere on the plan. Traced from a hand-drawn plan: not surveyed, distances approximate.</p></section>
 <section id="settings" class="glass panel" hidden aria-label="Settings"><h2>Settings</h2>
   <label class="row" for="sTimber"><span>Show the guessed timber gate <small>Iron Age only</small></span><input id="sTimber" type="checkbox" checked></label>
   <label class="row" for="sLook"><span>Period photo look <small>Black and white in 1938, film colour in 1984</small></span><input id="sLook" type="checkbox"></label>
@@ -45,6 +45,7 @@
 
 <div id="stick" aria-hidden="true"><i></i></div>
 <footer id="dock">
+  <div id="move" class="glass seg" role="group" aria-label="Movement"><button id="bJog" type="button" aria-pressed="false">Jog</button><button id="bFly" type="button" aria-pressed="false">Aerial view</button><button id="bUp" type="button" aria-label="Rise" hidden>▲</button><button id="bDown" type="button" aria-label="Descend" hidden>▼</button></div>
   <div id="views" class="glass seg" role="radiogroup" aria-label="Viewpoint"></div>
   <div id="eras" class="glass seg" role="radiogroup" aria-label="Period"></div>
 </footer>
@@ -54,8 +55,8 @@
   <article class="glass"><button id="iClose" type="button" aria-label="Close and return to the view"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="iBody"></div></article>
 </div>
 <dialog id="help"><h2>Getting about</h2>
-  <ul><li><b>Look:</b> drag the view.</li><li><b>Walk:</b> W A S D or the arrow keys. On a phone, use the thumb pad or tap the ground. With a mouse, double-click the ground.</li><li><b>Jump:</b> choose Exterior, Gate or Interior. You keep your place when you change period.</li><li><b>Inspect:</b> select a marker, or pick from Objects.</li><li><b>Keys:</b> 1 to 5 change period, 8 to 0 change viewpoint, V shows evidence, Escape closes.</li><li><b>Headset:</b> open this page in the headset’s browser and select Enter VR.</li></ul>
-  <h2>What is real here</h2><p>The published facts come from the linked excavation reports. The ground, trees, wall heights and object models are original illustrations made for this project. No real find, photograph or survey has been copied.</p>
+  <ul><li><b>Look:</b> drag the view.</li><li><b>Walk:</b> W A S D or the arrow keys. On a phone, use the thumb pad or tap the ground. With a mouse, double-click the ground.</li><li><b>Jump:</b> choose Exterior, Gate or Interior, or open Map for the whole hill. You keep your place when you change period.</li><li><b>Faster:</b> Jog, or hold Shift. <b>Fly:</b> Aerial view, or F, then R to rise and C to descend.</li><li><b>Inspect:</b> select a marker, or pick from Objects.</li><li><b>Keys:</b> 1 to 6 change period, 8 to 0 change viewpoint, V shows evidence, Escape closes.</li><li><b>Headset:</b> open this page in the headset’s browser and select Enter VR.</li></ul>
+  <h2>What is real here</h2><p>The published facts come from the linked excavation reports. The ground, trees, wall heights and object models are original illustrations made for this project. No real find or survey has been copied. Where the 1984 pictures and excavators appear, they come from material supplied by the owner of that copy. The whole-hill plan is traced from a hand-drawn slide, and the living settlement is invented.</p>
   <p>Oldbury hillfort is a Scheduled Monument. Digging, metal detecting and removing finds there without consent is against the law.</p>
   <h2>Main sources</h2><ul id="helpSources"></ul><form method="dialog"><button class="wide" id="helpClose">Close</button></form></dialog>
 

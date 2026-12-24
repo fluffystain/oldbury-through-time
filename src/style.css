@@ -50,3 +50,21 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 body.inspecting :is(#card,#tools,#dock,#stick,#legend,.panel){display:none!important}
 body.calm *,body.calm *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#move{pointer-events:auto}#move button{min-height:44px;padding:0 14px;font-size:14px}#move button[aria-pressed=true]{background:var(--moss);color:var(--mossInk)}
+#map.panel{width:420px;z-index:8;max-height:calc(100vh - 200px)}
+.mapbar{display:flex;gap:6px;margin-bottom:8px}.mapbar button{border:1px solid var(--line);border-radius:9px;min-width:44px;min-height:44px;padding:0 10px;font-size:14px}
+#mapbox svg{touch-action:none;cursor:grab;max-height:min(52vh,520px);background:rgba(10,14,11,.35);border-radius:9px}
+#mapbox path,#mapbox circle{vector-effect:non-scaling-stroke}
+.mfort{fill:#56663f;fill-opacity:.55;stroke:none}.mram{fill:none;stroke:#e1c98f;stroke-width:3}.mhach{fill:none;stroke:#a58d5f;stroke-width:1.2}.mstream{fill:none;stroke:#7fb3c6;stroke-width:1.5}.mpond{fill:#7fb3c6;stroke:none}.mroad{fill:none;stroke:#e8e2cf;stroke-width:1.5;stroke-dasharray:6 4}.mtrack{fill:none;stroke:#cbb98c;stroke-width:1;stroke-dasharray:2 4}
+.mgate{fill:#242c26;stroke:#f2f1e9;stroke-width:2}.mnorth{fill:#f2f1e9;stroke:none}.mscale{fill:none;stroke:#f2f1e9;stroke-width:2}
+#mapbox text{font-size:52px;fill:var(--ink);stroke:none}
+#mapbox .pin{cursor:pointer}.pin circle{fill:#242c26;stroke:#cfe0a8;stroke-width:2}.pin.special circle{stroke:#ffad42}#mapbox .pin text{font-size:64px;font-weight:600}
+.you circle{fill:#fff;stroke:#1d2614;stroke-width:2}.you .cone{fill:#fff;fill-opacity:.3;stroke:none}
+.mlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin:8px 0 4px}.mlegend i{display:inline-block;width:14px;height:4px;margin-right:4px;vertical-align:middle}.k-ram{background:#e1c98f}.k-road{background:#e8e2cf}.k-water{background:#7fb3c6}.k-gate{background:#f2f1e9;height:8px!important;width:8px!important;border-radius:50%}.k-you{background:#fff;height:8px!important;width:8px!important;border-radius:50%}
+.marker.surprise i{color:#ffe08a;font-size:16px;animation:glint 1.8s ease-in-out infinite}@keyframes glint{50%{transform:scale(1.3);opacity:.65}}
+@media(max-width:760px){#map.panel{width:auto;left:8px;right:8px;top:calc(8px + var(--sa-t));bottom:calc(122px + var(--sa-b));max-height:none;z-index:8}#mapbox svg{max-height:44vh}#move button{padding:0 10px;font-size:13px}#move{width:auto}#move button{flex:none;white-space:nowrap;padding:0 14px}#tools{bottom:calc(188px + var(--sa-b))}#legend,#list,#settings{bottom:calc(172px + var(--sa-b))}#toast{bottom:calc(290px + var(--sa-b))}#stick{bottom:calc(178px + var(--sa-b))}}
+@media(max-height:520px){#move{order:-1}}
+@media(max-height:520px) and (max-width:900px){#dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}#eras{flex-basis:auto}}
+body.calm .marker.surprise i{animation:none}
+#eraName.long{font-size:20px!important;line-height:1.2}

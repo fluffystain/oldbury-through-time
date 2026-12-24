@@ -6,7 +6,7 @@ import type { EraId } from '../world/Terrain';
 import { Builder, LAYER, lathe, stoneShape, xf } from '../world/util';
 import type { World } from '../world/World';
 
-export interface Artifact { id: string; era: EraId; title: string; date: string; evidenceClass: string; kind: string; description: string; material: string; unknown: string; sources: { label: string; url: string }[]; model: string; position: [number, number, number]; radius: number; views: string[]; size: string; placedInScene: boolean; rotation: number }
+export interface Artifact { id: string; era: EraId; title: string; date: string; evidenceClass: string; kind: string; description: string; material: string; unknown: string; sources: { label: string; url: string }[]; model: string; position: [number, number, number]; radius: number; views: string[]; size: string; placedInScene: boolean; rotation: number; confidence?: string; archive?: boolean; image?: string }
 export const ARTIFACTS = data.items as unknown as Artifact[];
 interface Spot { a: Artifact; p: THREE.Vector3; mesh: THREE.Mesh; el: HTMLButtonElement; seen: boolean; d: number }
 
@@ -20,10 +20,10 @@ export class HotspotManager {
     this.colliders.rotation.copy(w.site.rotation);
   }
   setEra(e: EraScene) {
-    this.spots.forEach((s) => s.el.remove()); this.colliders.clear(); this.hover = null;
+    this.spots.forEach((s) => s.el.remove()); this.colliders.clear(); this.hover = null; this.moving = [];
     if (this.props) { this.props.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.props.removeFromParent(); }
     this.props = new THREE.Group(); const T = e.terrain, slabs = new Builder();
-    this.spots = ARTIFACTS.filter((a) => a.era === e.id).map((a) => {
+    this.spots = ARTIFACTS.filter((a) => a.era === e.id && a.model !== 'person' && !a.model.startsWith('beast-')).map((a) => {
       const [x, z, up] = a.position, y = T.height(x, z);
       if (a.placedInScene) { // representative finds rest on a low slab so nobody mistakes the spot for a findspot
         const small = a.model !== 'report' && a.model !== 'photo', kit = a.model === 'kit-1984', lift = small ? (kit ? 0.06 : 0.2) : 0.69;
@@ -32,12 +32,21 @@ export class HotspotManager {
         if (a.model.endsWith('sherd')) { me.rotation.set(-1.5, 0, a.rotation); me.position.y += -0.085; me.position.z += 0.07; } me.userData.depth = this.w.m.depthObj; this.props!.add(me);
       }
       const mesh = new THREE.Mesh(this.ball); mesh.position.set(x, y + up, z); mesh.scale.setScalar(a.radius); mesh.userData.id = a.id; this.colliders.add(mesh);
-      const el = document.createElement('button'); el.type = 'button'; el.className = `marker ${a.evidenceClass}`; el.dataset.id = a.id; el.innerHTML = `<i aria-hidden="true">${this.icon(a.evidenceClass)}</i><span></span>`; el.lastElementChild!.textContent = a.title; el.setAttribute('aria-label', `Inspect: ${a.title}`); el.hidden = true;
-      el.addEventListener('click', () => this.pick(a)); this.layer.appendChild(el);
-      return { a, p: new THREE.Vector3(x, y + up, z), mesh, el, seen: false, d: 0 };
+      return this.spot(a, new THREE.Vector3(x, y + up, z), mesh);
     });
     if (!slabs.empty) { const g = new THREE.Mesh(slabs.geometry(), this.w.m.obj); g.userData.depth = this.w.m.depthObj; this.props.add(g); }
     e.group.add(this.props); this.colliders.updateMatrixWorld(true);
+  }
+  private spot(a: Artifact, p: THREE.Vector3, mesh: THREE.Mesh): Spot {
+    const el = document.createElement('button'); el.type = 'button'; el.className = a.archive ? 'marker surprise' : `marker ${a.evidenceClass}`; el.dataset.id = a.id; el.innerHTML = a.archive ? '<i aria-hidden="true">✦</i><span></span>' : `<i aria-hidden="true">${this.icon(a.evidenceClass)}</i><span></span>`;
+    el.lastElementChild!.textContent = a.archive ? 'Something to find' : a.title; el.setAttribute('aria-label', a.archive ? 'Pick up a hidden picture' : `Inspect: ${a.title}`); el.hidden = true; el.addEventListener('click', () => this.pick(a)); this.layer.appendChild(el);
+    return { a, p, mesh, el, seen: false, d: 0 };
+  }
+  private moving: { s: Spot; at: () => THREE.Vector3 }[] = [];
+  /** add something that arrives later or moves about: people, prints */
+  add(a: Artifact, at: () => THREE.Vector3) {
+    const mesh = new THREE.Mesh(this.ball); mesh.position.copy(at()); mesh.scale.setScalar(a.radius); mesh.userData.id = a.id; this.colliders.add(mesh); mesh.updateMatrixWorld(true);
+    const s = this.spot(a, mesh.position.clone(), mesh); this.spots.push(s); this.moving.push({ s, at });
   }
   /** march from the eye to the target: anything lying behind the ground cannot be selected */
   clear(p: THREE.Vector3, r: number): boolean {
@@ -45,16 +54,19 @@ export class HotspotManager {
     for (let k = 1; k < n; k++) { const t = k / n; if (t > end) break; if (T.height(x + (p.x - x) * t, z + (p.z - z) * t) > y + (p.y - y) * t) return false; }
     return true;
   }
+  private hide: ((a: Artifact) => boolean) | null = null;
+  setHidden(f: ((a: Artifact) => boolean) | null) { this.hide = f; }
   visible(): Artifact[] { return this.spots.filter((s) => s.seen).map((s) => s.a); }
   private ui: DOMRect[] = [];
   /** a marker never sits under a panel, where it could be seen but not tapped */
   private covered(x: number, y: number) { return this.ui.some((r) => x > r.left - 20 && x < r.right + 20 && y > r.top - 20 && y < r.bottom + 20); }
   update(force = false) {
     const cam = this.w.camera, W = window.innerWidth, H = window.innerHeight, v = new THREE.Vector3(), slow = force || this.tick++ % 6 === 0; let changed = false; const used: [number, number][] = [];
-    if (slow) this.ui = ['card', 'tools', 'views', 'eras', 'stick', 'legend', 'list', 'map', 'settings'].map((k) => document.getElementById(k)!.getBoundingClientRect()).filter((r) => r.width > 0);
+    for (const { s, at } of this.moving) { s.p.copy(at()); s.mesh.position.copy(s.p); s.mesh.updateMatrixWorld(true); }
+    if (slow) this.ui = ['card', 'tools', 'views', 'eras', 'stick', 'legend', 'list', 'map', 'settings', 'move'].map((k) => document.getElementById(k)!.getBoundingClientRect()).filter((r) => r.width > 0);
     for (const s of this.spots) {
-      v.copy(s.p).applyQuaternion(this.w.site.quaternion); s.d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96 && s.d < 46;
-      if (slow || !on) { const q = on && (!this.w.current.timber || s.a.model !== 'timber' || this.w.timberOn) && this.clear(s.p, s.a.radius); if (q !== s.seen) { s.seen = q; changed = true; } }
+      v.copy(s.p).applyQuaternion(this.w.site.quaternion); s.d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96 && s.d < (s.a.archive ? 9 : 46);
+      if (slow || !on) { const q = on && !this.hide?.(s.a) && (!this.w.current.timber || s.a.model !== 'timber' || this.w.timberOn) && this.clear(s.p, s.a.radius); if (q !== s.seen) { s.seen = q; changed = true; } }
       if (s.seen) { const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; s.el.dataset.x = x.toFixed(0); s.el.dataset.y = y.toFixed(0); s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
     }
     for (const s of [...this.spots].sort((a, b) => a.d - b.d)) { const x = +(s.el.dataset.x ?? 0), y = +(s.el.dataset.y ?? 0), show = s.seen && !this.covered(x, y) && !used.some(([a, b]) => Math.hypot(a - x, b - y) < 46); if (show) used.push([x, y]); if (s.el.hidden === show) s.el.hidden = !show; s.el.classList.toggle('flip', x > W - 190); }
@@ -68,6 +80,6 @@ export class HotspotManager {
   /** where a screen point meets the ground, in site metres */
   ground(x: number, y: number): [number, number] | null {
     this.cast(x, y); const inv = this.w.site.quaternion.clone().invert(), o = this.ray.ray.origin.clone().applyQuaternion(inv), d = this.ray.ray.direction.clone().applyQuaternion(inv), T = this.w.current.terrain;
-    for (let t = 0.5; t < 45; t += 0.2) { const X = o.x + d.x * t, Z = o.z + d.z * t; if (T.height(X, Z) > o.y + d.y * t) return [X, Z]; } return null;
+    for (let t = 0.5; t < 90; t += 0.25) { const X = o.x + d.x * t, Z = o.z + d.z * t; if (T.height(X, Z) > o.y + d.y * t) return [X, Z]; } return null;
   }
 }
