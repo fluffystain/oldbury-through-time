@@ -13,6 +13,10 @@ Packages could not be downloaded where this was built. The app was therefore run
 | `vite build` and the acceptance tests with real Three.js 0.170.0, on GitHub Actions (Chromium, software rendering) | build passed; 18 of 19 on the first run. The resize test did not wait long enough and was corrected. See the Actions tab for the latest run |
 | Frame rate on a real graphics card or phone; Safari and Firefox; screen readers | **not measured** |
 
+## Headset mode, 24 December 2026
+
+`tests/vr.test.mjs` drives the VR mode with a simulated headset (`tests/xr-mock.js`): two eye views, two controllers, trigger presses. Run here against Three.js r170 taken from its GitHub repository: 9 passed, and `tests/browser.test.mjs` passed against the same build. **It has not been run on a real headset**, so comfort, frame rate, text legibility and hand tracking are unmeasured.
+
 ## Run it against the real library
 
 ```bash

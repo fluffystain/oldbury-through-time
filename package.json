@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node tests/data.test.mjs",
     "test:browser": "node tests/browser.test.mjs",
+    "test:vr": "node tests/vr.test.mjs",
     "build:offline": "node tools/build-offline.mjs"
   },
   "dependencies": { "three": "0.170.0" },

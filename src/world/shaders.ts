@@ -9,7 +9,7 @@ precision highp int;
 precision highp sampler2D;
 precision highp sampler2DArray;
 uniform vec3 uSun, uSunCol, uSkyCol, uGroundCol, uFogCol, uFogSun;
-uniform float uFog, uExposure, uMono, uFilm, uSat, uEvidence, uTime, uWind, uShadowOn;
+uniform float uFog, uExposure, uMono, uFilm, uSat, uEvidence, uTime, uWind, uShadowOn, uXR;
 uniform vec2 uRes;
 uniform sampler2D uShadow;
 uniform mat4 uShadowMat;
@@ -30,7 +30,7 @@ float shadowAt(vec3 wp, vec3 n){
   vec3 q = s.xyz*.5+.5;
   vec2 e = abs(q.xy-.5);
   if(max(e.x,e.y) > .495 || q.z > 1.) return .92;
-  float r = hash(gl_FragCoord.xy)*6.283, sum = 0.;
+  float r = (uXR > .5 ? .11 : hash(gl_FragCoord.xy))*6.283, sum = 0.; /* same pattern for both eyes */
   mat2 R = mat2(cos(r), -sin(r), sin(r), cos(r));
   vec2 texel = 1.7/vec2(textureSize(uShadow,0));
   const vec2 P[8] = vec2[8](vec2(-.33,-.94),vec2(.94,-.31),vec2(-.81,.25),vec2(.34,.74),vec2(-.24,.95),vec2(.17,-.38),vec2(-.9,-.4),vec2(.55,.12));
@@ -76,7 +76,7 @@ vec4 finish(vec3 c){
   float vig = 1.-dot(q,q)*.38, gr = hash(gl_FragCoord.xy+fract(uTime)*61.)-.5;
   if(uFilm>.01){ vec3 f = c; f = mix(f, f*f*(3.-2.*f), .35); f = f*vec3(1.05,1.,.9)+vec3(.035,.02,.035); c = mix(c,f,uFilm); }
   if(uMono>.01){ float m = l; m = mix(m, m*m*(3.-2.*m), .75); vec3 s = m*vec3(1.,.975,.93)+vec3(.02,.016,.01); c = mix(c,s,uMono); }
-  c = c*vig + gr*(.012+.05*uFilm+.075*uMono);
+  if(uXR < .5) c = c*vig + gr*(.012+.05*uFilm+.075*uMono); /* no screen-fixed vignette or grain in a headset */
   return vec4(c,1.);
 }
 `;

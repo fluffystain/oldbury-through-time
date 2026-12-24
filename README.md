@@ -36,6 +36,19 @@ Open the repository's **Settings > Pages** and set **Source** to **GitHub Action
 | Evidence | V | Evidence button |
 | Close | Escape | Close button |
 
+## Headset (Meta Quest and other WebXR headsets)
+
+Open the site in the headset's browser and select **Enter VR**. The button only appears where an immersive session can start. Stand or sit; the floor is your floor.
+
+| Do this | With |
+|---|---|
+| Walk | Left stick, or real steps |
+| Turn in 30° steps | Right stick (turns the object while one is open) |
+| Press a button, open a marker, jump to a spot | Point and pull the trigger (or pinch with hand tracking) |
+| Menu: periods, viewpoints, evidence colours, leave VR | A, B, X or Y, or trigger while pointing at the sky |
+
+Detail is set to Low on headsets unless you choose otherwise in Settings. With hands only there are no sticks, so move by pinching at the ground or with the **Jump to** buttons. The period photo looks and the map are not in the headset menu.
+
 Add `#1938-gate`, `#iron-age-exterior` and so on to the address to link to one view.
 
 ## What is sourced and what is invented

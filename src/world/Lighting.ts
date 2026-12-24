@@ -39,7 +39,11 @@ export class Lighting {
       if (d) { q.material = d; undo.push(() => { q.material = mat; }); } else { q.visible = false; undo.push(() => { q.visible = true; }); }
     });
     this.m.shared.uShadow.value = null;
-    renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(this.target); renderer.clear(); renderer.render(scene, this.cam); renderer.setRenderTarget(null);
+    // in a headset the renderer would swap in the eye cameras, and the eye buffer must be put back
+    const r = renderer as unknown as { xr?: { enabled: boolean; isPresenting: boolean }; getRenderTarget?: () => THREE.WebGLRenderTarget | null }, xr = !!r.xr?.enabled, back = r.xr?.isPresenting ? r.getRenderTarget!() : null;
+    if (r.xr) r.xr.enabled = false;
+    renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(this.target); renderer.clear(); renderer.render(scene, this.cam); renderer.setRenderTarget(back);
+    if (r.xr) r.xr.enabled = xr;
     undo.forEach((f) => f());
     this.m.shared.uShadowMat.value.multiplyMatrices(this.cam.projectionMatrix, this.cam.matrixWorldInverse);
     this.m.shared.uShadow.value = this.target.texture; this.m.shared.uShadowOn.value = 1;

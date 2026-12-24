@@ -17,7 +17,7 @@ export class Materials {
     const v = (x: number, y: number, z: number) => ({ value: new THREE.Vector3(x, y, z) }), f = (n: number) => ({ value: n });
     this.shared = {
       uSun: v(0, 1, 0), uSunCol: v(1, 1, 1), uSkyCol: v(1, 1, 1), uGroundCol: v(1, 1, 1), uFogCol: v(1, 1, 1), uFogSun: v(1, 1, 1),
-      uFog: f(0.002), uExposure: f(1), uMono: f(0), uFilm: f(0), uSat: f(1), uEvidence: f(0), uTime: f(0), uWind: f(1), uShadowOn: f(0),
+      uFog: f(0.002), uExposure: f(1), uMono: f(0), uFilm: f(0), uSat: f(1), uEvidence: f(0), uTime: f(0), uWind: f(1), uShadowOn: f(0), uXR: f(0),
       uRes: { value: new THREE.Vector2(1, 1) }, uShadow: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uAlb: { value: albedo }, uNrm: { value: normal }, uLeaf: { value: leafTex },
     };
     this.ground = { uGrassTint: v(1, 1, 1), uSoilTint: v(1, 1, 1), uLitterTint: v(1, 1, 1) };

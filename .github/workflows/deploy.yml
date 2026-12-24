@@ -30,6 +30,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: site, path: dist }
       - run: node tests/browser.test.mjs dist
+      - run: node tests/vr.test.mjs dist # simulated headset, not a real device
   deploy:
     needs: build
     runs-on: ubuntu-latest

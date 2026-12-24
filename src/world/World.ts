@@ -17,7 +17,7 @@ export class World {
 
   async init(base: string, dem: Heightmap | null, keep: number, first: EraId, onProgress: (f: number, msg: string) => void) {
     setDem(dem);
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.q.name !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.q.name !== 'low' || isHeadset(), powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.info.autoReset = true;
     const tex = await loadTextures(base, this.q.tex, (f) => onProgress(f * 0.6, 'Loading sandstone, soil and leaves'));
     this.m = new Materials(tex.albedo, tex.normal, tex.leaf);
@@ -44,6 +44,7 @@ export class World {
   bake() { this.light.bake(this.renderer, this.scene); }
   setTimber(on: boolean) { this.timberOn = on; if (this.current.timber) { this.current.timber.visible = on; this.light.bake(this.renderer, this.scene); } }
   resize() {
+    if ((this.renderer as unknown as { xr?: { isPresenting: boolean } }).xr?.isPresenting) return; // the headset owns the size
     const w = window.innerWidth, h = window.innerHeight; this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.dpr) * this.scale);
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = w < h ? 72 : 58; this.camera.updateProjectionMatrix();
     this.renderer.getDrawingBufferSize(this.m.shared.uRes.value);
@@ -60,4 +61,5 @@ export class World {
     if (Math.abs(c - this.scale) > 0.02) { this.scale = c; this.resize(); }
   }
 }
+export const isHeadset = () => /OculusBrowser|\bQuest\b|PicoBrowser/i.test(navigator.userAgent);
 export const pause = () => new Promise<void>((r) => setTimeout(r, 16));

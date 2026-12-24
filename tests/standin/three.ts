@@ -14,6 +14,7 @@ export class Vector3 {
   constructor(public x = 0, public y = 0, public z = 0) {}
   set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; } setScalar(s: number) { return this.set(s, s, s); } copy(v: Vector3) { return this.set(v.x, v.y, v.z); } clone() { return new Vector3(this.x, this.y, this.z); }
   sub(v: Vector3) { this.x -= v.x; this.y -= v.y; this.z -= v.z; return this; } multiplyScalar(s: number) { this.x *= s; this.y *= s; this.z *= s; return this; } addScaledVector(v: Vector3, s: number) { this.x += v.x * s; this.y += v.y * s; this.z += v.z * s; return this; }
+  add(v: Vector3) { this.x += v.x; this.y += v.y; this.z += v.z; return this; } lengthSq() { return this.x * this.x + this.y * this.y + this.z * this.z; }
   length() { return Math.hypot(this.x, this.y, this.z); } normalize() { return this.multiplyScalar(1 / (this.length() || 1)); } dot(v: Vector3) { return this.x * v.x + this.y * v.y + this.z * v.z; } distanceTo(v: Vector3) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
   crossVectors(a: Vector3, b: Vector3) { return this.set(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
   applyQuaternion(q: Quaternion) { const { x, y, z } = this, tx = 2 * (q.y * z - q.z * y), ty = 2 * (q.z * x - q.x * z), tz = 2 * (q.x * y - q.y * x); return this.set(x + q.w * tx + q.y * tz - q.z * ty, y + q.w * ty + q.z * tx - q.x * tz, z + q.w * tz + q.x * ty - q.y * tx); }
@@ -22,10 +23,12 @@ export class Vector3 {
 }
 export class Vector4 { constructor(public x = 0, public y = 0, public z = 0, public w = 1) {} set(x: number, y: number, z: number, w: number) { this.x = x; this.y = y; this.z = z; this.w = w; return this; } }
 export class Euler { cb = () => {}; constructor(private _x = 0, private _y = 0, private _z = 0, public order = 'XYZ') {} get x() { return this._x; } set x(v) { this._x = v; this.cb(); } get y() { return this._y; } set y(v) { this._y = v; this.cb(); } get z() { return this._z; } set z(v) { this._z = v; this.cb(); }
-  set(x: number, y: number, z: number, o = this.order) { this._x = x; this._y = y; this._z = z; this.order = o; this.cb(); return this; } copy(e: Euler) { return this.set(e.x, e.y, e.z, e.order); } }
+  set(x: number, y: number, z: number, o = this.order) { this._x = x; this._y = y; this._z = z; this.order = o; this.cb(); return this; } copy(e: Euler) { return this.set(e.x, e.y, e.z, e.order); }
+  setFromQuaternion(q: Quaternion, o = this.order) { /* YXZ only, which is all this project asks for */ const { x, y, z, w } = q, m23 = 2 * (y * z - w * x), px = Math.asin(-Math.max(-1, Math.min(1, m23))); return this.set(px, Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)), Math.atan2(2 * (x * y + w * z), 1 - 2 * (x * x + z * z)), o); } }
 export class Quaternion {
   constructor(public x = 0, public y = 0, public z = 0, public w = 1) {} set(x: number, y: number, z: number, w: number) { this.x = x; this.y = y; this.z = z; this.w = w; return this; } copy(q: Quaternion) { return this.set(q.x, q.y, q.z, q.w); } clone() { return new Quaternion(this.x, this.y, this.z, this.w); } invert() { this.x *= -1; this.y *= -1; this.z *= -1; return this; }
   multiply(b: Quaternion) { const a = this; return this.set(a.x * b.w + a.w * b.x + a.y * b.z - a.z * b.y, a.y * b.w + a.w * b.y + a.z * b.x - a.x * b.z, a.z * b.w + a.w * b.z + a.x * b.y - a.y * b.x, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z); }
+  setFromUnitVectors(a: Vector3, b: Vector3) { let w = a.dot(b) + 1; const c = new Vector3().crossVectors(a, b); if (w < 1e-6) { w = 0; c.set(0, -1, 0); } const l = Math.hypot(c.x, c.y, c.z, w) || 1; return this.set(c.x / l, c.y / l, c.z / l, w / l); }
   setFromEuler(e: Euler) { const A = { X: new Quaternion(Math.sin(e.x / 2), 0, 0, Math.cos(e.x / 2)), Y: new Quaternion(0, Math.sin(e.y / 2), 0, Math.cos(e.y / 2)), Z: new Quaternion(0, 0, Math.sin(e.z / 2), Math.cos(e.z / 2)) } as any; return this.copy(A[e.order[0]].multiply(A[e.order[1]]).multiply(A[e.order[2]])); }
 }
 export class Matrix4 {

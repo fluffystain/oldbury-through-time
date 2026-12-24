@@ -11,7 +11,8 @@ import { Orientation } from './ui/Orientation';
 import { EraId, ERA_IDS, Heightmap } from './world/Terrain';
 import { Quality, QUALITY } from './world/Vegetation';
 import { nearestView, ViewId, VIEWPOINTS } from './world/ViewpointManager';
-import { pause, World } from './world/World';
+import { isHeadset, pause, World } from './world/World';
+import { VrMode } from './xr/VrMode';
 
 type EraInfo = (typeof eraData)[number];
 const info = (id: EraId): EraInfo => eraData.find((e) => e.id === id)!, cls = evidence.classes, icon = (k: string) => cls.find((c) => c.key === k)!.icon;
@@ -22,6 +23,7 @@ const state = { era: 'present' as EraId, view: 'exterior' as ViewId | null, sele
 
 function chooseQuality(): Quality {
   const s = store.get('quality'); if (s === 'low' || s === 'medium' || s === 'high') return QUALITY[s];
+  if (isHeadset()) return QUALITY.low; // two eyes at 72 frames a second
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, coarse = matchMedia('(pointer: coarse)').matches; return mem <= 3 ? QUALITY.low : coarse || Math.min(screen.width, screen.height) < 700 ? QUALITY.medium : QUALITY.high;
 }
 /** Everything in the experience as plain text, for browsers without WebGL 2. */
@@ -62,7 +64,8 @@ async function start() {
     $('list').querySelector('ul')!.innerHTML = L.map((a) => `<li><button type="button" class="${a.evidenceClass}" data-id="${a.id}"><i aria-hidden="true">${icon(a.evidenceClass)}</i>${esc(a.title)}<small>${seen.has(a.id) ? 'In view' : ''}</small></button></li>`).join('');
     $('list').querySelectorAll('button').forEach((b) => { b.addEventListener('click', () => open(ARTIFACTS.find((a) => a.id === b.dataset.id)!)); if (foc === b.dataset.id) b.focus(); });
   };
-  const snapshot = () => { if (state.calm) return; w.render(clock, true); const g = ghost.getContext('2d')!; ghost.width = Math.round(innerWidth); ghost.height = Math.round(innerHeight); g.drawImage(canvas, 0, 0, ghost.width, ghost.height); ghost.classList.remove('go'); ghost.style.opacity = '1'; };
+  let inVr = false;
+  const snapshot = () => { if (state.calm || inVr) return; w.render(clock, true); const g = ghost.getContext('2d')!; ghost.width = Math.round(innerWidth); ghost.height = Math.round(innerHeight); g.drawImage(canvas, 0, 0, ghost.width, ghost.height); ghost.classList.remove('go'); ghost.style.opacity = '1'; };
   const fade = () => requestAnimationFrame(() => requestAnimationFrame(() => { ghost.classList.add('go'); ghost.style.opacity = '0'; }));
   const looks = () => { w.m.shared.uMono.value = state.look && state.era === '1938' ? 1 : 0; w.m.shared.uFilm.value = state.look && state.era === '1984' ? 1 : 0; };
   const hash = () => { try { history.replaceState(null, '', `#${state.era}${state.view ? '-' + state.view : ''}`); } catch { /* sandboxed */ } };
@@ -88,7 +91,7 @@ async function start() {
   async function setEra(id: EraId) {
     if (id === state.era) return; if (state.busy) { queued = id; eraSeg(id); return; } close(); state.busy = true; eraSeg(id); const cold = !w.eras.has(id); peek = false;
     snapshot(); if (cold) { toast(`Building ${info(id).label}`, 20000); await pause(); await pause(); }
-    state.era = id; const e = w.show(id), m = cam.setEra(e); hot.setEra(e); w.bake(); looks(); describe(); context(); sound.era = id; w.render(clock, !state.calm); hot.update(true); list(); fade(); hash(); $('toast').hidden = true;
+    state.era = id; const e = w.show(id), m = cam.setEra(e); hot.setEra(e); w.bake(); looks(); describe(); context(); sound.era = id; if (!inVr) w.render(clock, !state.calm); hot.update(true); list(); fade(); hash(); $('toast').hidden = true;
     if (m > 0.05) toast(`Moved ${m.toFixed(1)} m: your spot is inside a trench, wall or tree in this period.`); state.busy = false; const n = queued; queued = null; if (n && n !== id) await setEra(n);
   }
   function setView(id: ViewId) { close(); snapshot(); state.view = id; viewSeg(id); cam.goTo(id); hot.update(true); list(); fade(); hash(); }
@@ -124,11 +127,21 @@ async function start() {
     w.render(clock, !state.calm); if (!peek && hot.update() && !$('list').hidden) list(); if (!$('map').hidden) map.update(cam.x, cam.z, cam.yaw); sound.update(clock, cam.moved);
     if (++tick % 40 === 0 && !$('settings').hidden) setTxt('sInfo', `${w.fps.toFixed(0)} frames a second · ${q.name} detail · ${(w.renderer.info.render.triangles / 1e6).toFixed(2)} M triangles · ${THREE.REVISION === 'stand-in' ? 'built-in fallback renderer' : 'Three.js r' + THREE.REVISION}`);
   };
-  const loop = (now: number) => { if (!running) return; const dt = Math.min(0.1, (now - prev) / 1000); w.pace((now - prev) / 1000); prev = now; frame(dt); requestAnimationFrame(loop); };
+  const loop = (now: number) => { if (!running || inVr) return; const dt = Math.min(0.1, (now - prev) / 1000); w.pace((now - prev) / 1000); prev = now; frame(dt); requestAnimationFrame(loop); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; toast('The graphics card dropped the scene. Reload the page to carry on.', 60000); });
   frame(0.016); if ((w.renderer.info as { programs?: { diagnostics?: { runnable: boolean } }[] | null }).programs?.some((p) => p.diagnostics && !p.diagnostics.runnable)) throw new Error('A shader did not compile on this device.');
   hot.update(true); list(); bar.value = 1; $('load').classList.add('done'); setTimeout(() => { $('load').hidden = true; }, 700); requestAnimationFrame(loop);
   if (matchMedia('(pointer: coarse)').matches && !store.get('seen')) { toast('Drag to look. Use the thumb pad or tap the ground to walk.', 6000); store.set('seen', '1'); }
+  void VrMode.offer($('bVr'), w, () => ((window as unknown as { __vr?: VrMode }).__vr = new VrMode(w, hot, { // __vr: for the tests
+    era: () => state.era, setEra, setView, evidence: () => state.evidence, setEvidence, timber: () => state.timber, setTimber,
+    begin: () => { close(); closePanels(); input.stop(); peek = false; inVr = true; running = false; },
+    end: () => { inVr = false; hot.update(true); list(); prev = performance.now(); if (!running) { running = true; requestAnimationFrame(loop); } },
+    frame: (dt) => {
+      clock += dt; w.m.shared.uEvidence.value = state.evidence ? 1 : 0;
+      const n = nearestView(w.walker.x, w.walker.z), v = n.d < 1.2 ? n.id : null; if (v !== state.view) { state.view = v; viewSeg(v); }
+      w.render(clock, !state.calm); sound.update(clock, cam.moved);
+    },
+  })));
   // hooks for the automated acceptance tests
   Object.assign(window, { __oldbury: { state, world: w, cam, hot, insp, setEra, setView, open: (id: string) => open(ARTIFACTS.find((a) => a.id === id)!), close, pose: () => cam.pose(), stop: () => { running = false; }, frame, resume: () => { running = true; prev = performance.now(); requestAnimationFrame(loop); }, artifacts: ARTIFACTS } });
 }

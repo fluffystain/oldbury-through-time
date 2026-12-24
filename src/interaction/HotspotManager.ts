@@ -40,7 +40,7 @@ export class HotspotManager {
     e.group.add(this.props); this.colliders.updateMatrixWorld(true);
   }
   /** march from the eye to the target: anything lying behind the ground cannot be selected */
-  private clear(p: THREE.Vector3, r: number): boolean {
+  clear(p: THREE.Vector3, r: number): boolean {
     const [x, y, z] = this.w.walker.eye, T = this.w.current.terrain, d = Math.hypot(p.x - x, p.y - y, p.z - z), n = Math.ceil(d / 0.35), end = 1 - Math.min(0.9, (r + 0.25) / d);
     for (let k = 1; k < n; k++) { const t = k / n; if (t > end) break; if (T.height(x + (p.x - x) * t, z + (p.z - z) * t) > y + (p.y - y) * t) return false; }
     return true;
