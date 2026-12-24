@@ -26,9 +26,14 @@ export class Inspector {
   scaleBy(k: number) { this.zoom = clamp(this.zoom * k, 0.6, 3.2); }
   /** objects registered at run time (people, prints) by artefact id */
   custom = new Map<string, () => THREE.Object3D>();
+  /** the right model for an object, shared with the headset view; `owned` geometry is the caller's to dispose */
+  build(a: Artifact): { o: THREE.Object3D; owned: boolean } {
+    const made = this.custom.get(a.id)?.() ?? livingObject(a.model, this.w.m); if (made) return { o: made, owned: false };
+    const tim = this.w.current.timber as THREE.Mesh | null, g = buildModel(a.model, this.w.current.terrain, tim ? tim.geometry : null);
+    return { o: new THREE.Mesh(g, this.w.m.inspect), owned: g !== tim?.geometry };
+  }
   show(a: Artifact, reduced: boolean) {
-    this.clear(); this.open = a; const tim = this.w.current.timber as THREE.Mesh | null; let o = this.custom.get(a.id)?.() ?? livingObject(a.model, this.w.m); this.owned = false;
-    if (!o) { const g = buildModel(a.model, this.w.current.terrain, tim ? tim.geometry : null); o = new THREE.Mesh(g, this.w.m.inspect); this.owned = g !== tim?.geometry; }
+    this.clear(); this.open = a; const { o, owned } = this.build(a); this.owned = owned;
     const b = new THREE.Box3();
     o.updateMatrixWorld(true); o.traverse((q) => { const g = (q as THREE.Mesh).geometry; if (g) { g.computeBoundingBox(); b.union(g.boundingBox!.clone().applyMatrix4(q.matrixWorld)); } });
     const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());

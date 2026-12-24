@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import eraData from './data/eras.json';
 import evidence from './data/evidence.json';
 import terrainMeta from './data/terrain.json';
-import { Artifact, ARTIFACTS, HotspotManager } from './interaction/HotspotManager';
+import { Artifact, ARTIFACTS, HotspotManager, standing } from './interaction/HotspotManager';
 import { InputManager } from './interaction/InputManager';
 import { Inspector } from './interaction/Inspector';
 import { Ambience } from './ui/Ambience';
@@ -64,7 +64,7 @@ async function start() {
   const open = (a: Artifact) => {
     lastFocus = document.activeElement as HTMLElement; state.selected = a.id; closePanels(); insp.show(a, state.calm); input.stop(); const c = cls.find((k) => k.key === a.evidenceClass)!;
     const person = a.model === 'person', src = a.sources.length ? a.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('') : 'Supplied by the owner of this project';
-    $('iBody').innerHTML = `<h2 id="iTitle">${esc(a.title)}</h2><p class="when">Shown in: ${esc(info(a.era).label)}<br>Date: ${esc(a.date)}</p><p class="cls k${c.id}">${c.icon} ${esc(a.kind)}</p>${a.image ? `<p><a href="${esc(a.image)}" target="_blank" rel="noopener">Open the picture full size</a></p>` : ''}<p>${esc(a.description)}</p><dl>${a.confidence ? `<dt>Confidence</dt><dd>${esc(a.confidence)}</dd>` : ''}<dt>Not known</dt><dd>${esc(a.unknown)}</dd><dt>Material</dt><dd>${esc(a.material)}</dd>${a.archive || person ? '' : `<dt>Size</dt><dd>${esc(a.size)}</dd><dt>Placing</dt><dd>Illustrative. This is not a findspot.</dd>`}<dt>Sources</dt><dd>${src}</dd></dl>`;
+    $('iBody').innerHTML = `<h2 id="iTitle">${esc(a.title)}</h2><p class="when">Shown in: ${esc(info(a.era).label)}<br>Date: ${esc(a.date)}</p><p class="cls k${c.id}">${c.icon} ${esc(a.kind)}</p>${standing(a) ? `<p><b>${standing(a)}</b></p>` : ''}${a.image ? `<p><a href="${esc(a.image)}" target="_blank" rel="noopener">Open the picture full size</a></p>` : ''}<p>${esc(a.description)}</p><dl>${a.confidence ? `<dt>Confidence</dt><dd>${esc(a.confidence)}</dd>` : ''}<dt>Not known</dt><dd>${esc(a.unknown)}</dd><dt>Material</dt><dd>${esc(a.material)}</dd>${a.archive || person ? '' : `<dt>Size</dt><dd>${esc(a.size)}</dd><dt>Placing</dt><dd>Illustrative. This is not a findspot.</dd>`}<dt>Sources</dt><dd>${src}</dd></dl>`;
     if (a.archive) find(a.id);
     document.body.classList.add('inspecting'); $('inspect').hidden = false; $('markers').hidden = true; closePanels(); document.querySelector('#inspect article')!.scrollTop = 0; $('iClose').focus();
   };
@@ -201,6 +201,7 @@ async function start() {
   if (matchMedia('(pointer: coarse)').matches && !store.get('seen')) { toast('Drag to look. Use the thumb pad or tap the ground to walk.', 6000); store.set('seen', '1'); }
   void VrMode.offer($('bVr'), w, () => ((window as unknown as { __vr?: VrMode }).__vr = new VrMode(w, hot, { // __vr: for the tests
     era: () => state.era, setEra, setView, evidence: () => state.evidence, setEvidence, timber: () => state.timber, setTimber,
+    object: (a) => insp.build(a), places,
     begin: () => { close(); closePanels(); setFly(false); input.stop(); peek = false; inVr = true; running = false; },
     end: () => { inVr = false; hot.update(true); list(); prev = performance.now(); if (!running) { running = true; requestAnimationFrame(loop); } },
     frame: (dt) => {

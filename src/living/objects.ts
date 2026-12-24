@@ -11,11 +11,23 @@ export function livingObject(model: string, m: Materials): THREE.Object3D | null
   switch (model) {
     case 'ia-pot': B.add(potShape(0.32, 0.18), null, POT); B.add(potShape(0.18, 0.13), xf([0.4, 0, 0.05]), CLAY); break;
     case 'hearth': hearth(B, 0, 0, 0, 0.6, 70); B.add(potShape(0.28, 0.18), xf([0, 0.2, 0]), POT); break;
-    case 'ia-quern': quern(B, 0, 0, 0); break;
+    case 'ia-quern': { // two dark, round stones: saddle-shaped base, domed upper stone with a feed hole and a wooden handle
+      const lava = (t: number) => P([0.055 * t, 0.055 * t, 0.06 * t], 0.04);
+      B.add(lathe([[0, 0], [0.2, 0], [0.225, 0.03], [0.22, 0.07], [0.19, 0.085], [0, 0.09]], 0, 6.2832, 36), null, lava(0.8));
+      B.add(lathe([[0.04, 0.093], [0.215, 0.093], [0.22, 0.14], [0.17, 0.175], [0.065, 0.19], [0.045, 0.17], [0.03, 0.12]], 0, 6.2832, 36), null, lava(1.25));
+      for (let k = 0; k < 90; k++) { const a = k * 2.4, r = 0.07 + 0.095 * ((k * 0.618) % 1); B.add(box(0.009, 0.004, 0.009), xf([Math.cos(a) * r, 0.19 - (r - 0.065) * 0.14, Math.sin(a) * r], [0, a, 0]), lava(0.35)); }
+      B.add(cyl(0.017, 0.015, 0.11, 10), xf([0.15, 0.165, 0]), PLANK); break; }
     case 'ia-loom': loom(B, 0, 0, 0, 0); break;
-    case 'ia-sling': for (let k = 0; k < 14; k++) B.add(stoneShape(700 + k, 0.8, 8, 0.04), xf([(k % 4) * 0.06 - 0.09 + (k > 11 ? 0.03 : 0), k > 11 ? 0.045 : 0, Math.floor((k % 12) / 4) * 0.06 - 0.06], [0, k, 0], [0.055, 0.042, 0.045]), STONE); break;
-    case 'ia-whet': B.add(stoneShape(23, 0.55, 12, 0.03), xf([0, 0, 0], [0, 0, 0], [0.17, 0.03, 0.04]), { layer: LAYER.stone, tint: [0.55, 0.48, 0.42], tri: 4, gloss: 0.2, ev: EV.hypothesis }); break;
-    case 'ia-comb': B.add(box(0.035, 0.012, 0.09), xf([0, 0, -0.02]), P([0.62, 0.55, 0.38], 0.3)); B.add(box(0.05, 0.012, 0.02), xf([0, 0, 0.032]), P([0.62, 0.55, 0.38], 0.3)); for (let k = 0; k < 7; k++) B.add(box(0.004, 0.009, 0.035), xf([-0.021 + k * 0.007, 0, 0.058]), P([0.62, 0.55, 0.38], 0.3)); break;
+    case 'ia-sling': for (let k = 0; k < 14; k++) { // smooth, water-rounded pebbles in mixed greys and browns
+      const t = ([[0.16, 0.15, 0.13], [0.2, 0.13, 0.08], [0.09, 0.09, 0.095], [0.27, 0.23, 0.17]] as [number, number, number][])[k % 4];
+      B.add(lathe(Array.from({ length: 9 }, (_, j) => [Math.sin((j / 8) * Math.PI), -Math.cos((j / 8) * Math.PI)] as [number, number]), 0, 6.2832, 16), xf([(k % 4) * 0.062 - 0.093 + (k > 11 ? 0.03 : 0), k > 11 ? 0.038 : 0, Math.floor((k % 12) / 4) * 0.055 - 0.055], [0, k * 1.7, (k % 3) * 0.12], [0.029, 0.019 + (k % 3) * 0.002, 0.023]), P(t, 0.3)); } break;
+    case 'ia-whet': // a smooth tapered bar, worn hollow and bright in the middle from sharpening
+      B.add(surface(40, 24, (u, v) => { const x = (u - 0.5) * 0.3, a = -v * 6.2832, c = Math.cos(a), s = Math.sin(a), sq = (q: number) => Math.sign(q) * Math.abs(q) ** 0.55, end = Math.sin(Math.min(1, Math.min(u, 1 - u) * 7) * 1.5708), w = (0.032 - u * 0.008) * end, h = (0.018 - (c > 0 ? 0.004 * Math.sin(u * Math.PI) : 0)) * end; return [x, sq(s) * h, sq(c) * w]; }), null, P([0.11, 0.105, 0.095], 0.35)); break;
+    case 'ia-comb': { // long-handled antler comb: rounded handle, incised bands, tapering teeth
+      const bone = P([0.36, 0.24, 0.12], 0.25), dark = P([0.1, 0.06, 0.03], 0.1);
+      B.add(box(0.026, 0.011, 0.085), xf([0, 0, -0.028]), bone); B.add(cyl(0.016, 0.016, 0.011, 20), xf([0, -0.0055, -0.072]), bone); B.add(box(0.046, 0.011, 0.028), xf([0, 0, 0.028]), bone);
+      for (const z of [-0.055, -0.048, 0.008]) B.add(box(0.027, 0.012, 0.0022), xf([0, 0, z]), dark);
+      for (let k = 0; k < 7; k++) B.add(cyl(0.0028, 0.0006, 0.04, 6), xf([-0.02 + k * 0.0067, 0, 0.04], [Math.PI / 2, 0, 0]), bone); break; }
     case 'ia-whorl': for (let k = 0; k < 3; k++) B.add(lathe([[0.004, -0.012], [0.03, -0.002], [0.026, 0.008], [0.004, 0.012]], 0, 6.2832, 20), xf([k * 0.075 - 0.075, 0, (k % 2) * 0.03]), CLAY); break;
     case 'ia-basket': basket(B, 0, 0, 0, 0.27, 0.34); B.add(lathe([[0, 0], [0.1, 0.004], [0.14, 0.12], [0.13, 0.13], [0.09, 0.03], [0, 0.02]], 0, 6.2832, 22), xf([0.5, 0, 0]), PLANK); break;
     case 'ia-sickle': B.add(surface(24, 2, (u, v) => { const a = u * 3.6 - 0.5, r = 0.16 + (v - 0.5) * 0.03 * (1 - u * 0.8); return [Math.cos(a) * r, 0, Math.sin(a) * r]; }), null, P([0.12, 0.1, 0.09], 0.55)); B.add(box(0.035, 0.03, 0.14), xf([0.14, 0, -0.14], [0, 0.6, 0]), PLANK); break;

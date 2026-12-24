@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import eraData from '../data/eras.json';
 import evidence from '../data/evidence.json';
 import viewpoints from '../data/viewpoints.json';
-import { Artifact, HotspotManager } from '../interaction/HotspotManager';
-import { buildModel } from '../world/Models';
+import { Artifact, HotspotManager, standing } from '../interaction/HotspotManager';
+import { NE_GATE, OLD_ROAD, OUTLINE, Place, POND, S_GATE, SPRING, STREAM, toWorld, TRACKS, XZ } from '../fort/geo';
 import { EYE } from '../world/CameraController';
 import { box } from '../world/util';
 import type { EraId } from '../world/Terrain';
@@ -20,6 +20,7 @@ export interface VrHooks {
   era(): EraId; setEra(id: EraId): Promise<void>; setView(id: ViewId): void;
   evidence(): boolean; setEvidence(on: boolean): void; timber(): boolean; setTimber(on: boolean): void;
   begin(): void; end(): void; frame(dt: number): void;
+  object(a: Artifact): { o: THREE.Object3D; owned: boolean }; places(): Place[];
 }
 interface Item { x: number; y: number; w: number; h: number; label: string; on?: boolean; run: () => void }
 
@@ -75,9 +76,13 @@ function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w
   if (row) { g.fillText(row, x, y); y += line; } return y;
 }
 
+/** prints are this much bigger in the headset */
+const PRINT = 1.7;
+
 export class VrMode {
   active = false;
   private rig = new THREE.Group(); private menu = new Panel(1100, 800, 1.25); private info = new Panel(900, 1100, 0.85);
+  private photo = new Panel(1600, 1500, 1.7); private plan = new Panel(900, 1080, 0.8); private mapOn = false; private planAt = ''; private prints = new Set<THREE.Object3D>(); private owned = false;
   private rays: THREE.Mesh[] = []; private dots: { a: Artifact; mesh: THREE.Mesh }[] = []; private dotsFor = ''; private dotGeo: THREE.BufferGeometry;
   private paints = [flat(0.31, 0.76, 0.48), flat(1, 0.68, 0.26), flat(0.73, 0.54, 1), flat(0.76, 0.79, 0.82), flat(1, 1, 1)];
   private object: THREE.Group | null = null; private spin = 0;
@@ -86,7 +91,7 @@ export class VrMode {
   constructor(private w: World, private hot: HotspotManager, private hooks: VrHooks) {
     const b = box(1, 1, 1), ray = geometry(b.p, b.uv, b.i);
     for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(ray, this.paints[4]); m.visible = false; m.frustumCulled = false; this.rays.push(m); this.rig.add(m); }
-    this.dotGeo = ray; this.rig.add(this.menu.mesh); this.rig.add(this.info.mesh);
+    this.dotGeo = ray; this.rig.add(this.menu.mesh); this.rig.add(this.info.mesh); this.rig.add(this.photo.mesh); this.rig.add(this.plan.mesh);
   }
 
   /** Shows the button only where a headset session can really start. */
@@ -118,7 +123,7 @@ export class VrMode {
   private stop() {
     if (!this.active) return; this.active = false;
     const R = this.w.renderer as any; R.setAnimationLoop(null); R.xr.enabled = false;
-    this.closeInfo(); this.menu.mesh.visible = false; this.w.camera.removeFromParent(); this.rig.removeFromParent(); this.w.m.shared.uXR.value = 0;
+    this.closeInfo(); this.hideDots(); this.menu.mesh.visible = this.plan.mesh.visible = false; this.mapOn = false; this.prints.forEach((p) => p.scale.setScalar(1)); this.prints.clear(); this.w.camera.removeFromParent(); this.rig.removeFromParent(); this.w.m.shared.uXR.value = 0;
     this.w.walker.pitch = 0; this.w.walker.move = { f: 0, s: 0, t: 0, u: 0 }; this.w.walker.sync();
     // three restores the canvas size just after the session's end event
     setTimeout(() => { this.w.resize(); this.hooks.end(); }, 0);
@@ -144,9 +149,11 @@ export class VrMode {
       }
       // A or X (and B or Y) open and close the menu
       const down = !!(gp.buttons[4]?.pressed || gp.buttons[5]?.pressed); if (down && !this.pressed.get(src.handedness)) this.toggleMenu(); this.pressed.set(src.handedness, down);
+      // pressing either thumbstick in shows or hides the map
+      const click = !!gp.buttons[3]?.pressed; if (click && !this.pressed.get(`${src.handedness}-map`)) this.toggleMap(); this.pressed.set(`${src.handedness}-map`, click);
     }
     walker.yaw = this.rigYaw + this.head.yaw; walker.move.f = f; walker.move.s = s; walker.update(dt, true);
-    this.place(); this.dotsUpdate(); this.pointers(frame, space);
+    this.place(); this.dotsUpdate(); this.mapUpdate(); this.pointers(frame, space);
     if (this.object) { this.spin += dt * 0.35; this.object.rotation.y = this.spin; }
     this.hooks.frame(dt);
   }
@@ -165,13 +172,15 @@ export class VrMode {
     const era = this.hooks.era(), key = `${era}:${this.hot.spots.length}:${this.hot.spots[0]?.a.id}`;
     if (key !== this.dotsFor) {
       this.dots.forEach((d) => d.mesh.removeFromParent()); this.dotsFor = key; this.since = 0;
-      this.dots = this.hot.spots.map((s) => { const m = new THREE.Mesh(this.dotGeo, this.paints[Math.max(0, evidence.classes.findIndex((c) => c.key === s.a.evidenceClass))]); m.position.copy(s.p); m.rotation.set(0.6, 0.8, 0); m.scale.setScalar(0.07); m.frustumCulled = false; m.visible = false; this.w.site.add(m); return { a: s.a, mesh: m }; });
+      this.w.current.group.traverse((o) => { if (o.userData.print) { o.scale.setScalar(PRINT); this.prints.add(o); } });
+      this.dots = this.hot.spots.map((s) => { const m = new THREE.Mesh(this.dotGeo, this.paints[Math.max(0, evidence.classes.findIndex((c) => c.key === s.a.evidenceClass))]); this.hot.markerPoint(s, PRINT, m.position); m.rotation.set(0.6, 0.8, 0); m.scale.setScalar(0.07); m.frustumCulled = false; m.visible = false; this.w.site.add(m); return { a: s.a, mesh: m }; });
     }
     const check = this.since++ % 12 === 0, [x, , z] = this.w.walker.eye;
     this.dots.forEach((d, k) => {
       const s = this.hot.spots[k]; if (!s) return;
+      this.hot.markerPoint(s, PRINT, d.mesh.position);
       if (check) d.mesh.visible = Math.hypot(s.p.x - x, s.p.z - z) < 30 && (s.a.model !== 'timber' || this.hooks.timber()) && this.hot.clear(s.p, s.a.radius);
-      d.mesh.scale.setScalar(d.a === this.hover ? 0.14 : 0.07);
+      d.mesh.scale.setScalar((d.a === this.hover ? 0.14 : 0.07) * (this.photo.mesh.visible ? 0 : 1));
     });
   }
   private hideDots() { this.dots.forEach((d) => d.mesh.removeFromParent()); this.dots = []; this.dotsFor = ''; }
@@ -184,13 +193,16 @@ export class VrMode {
   }
   /** what a ray (rig space) is pointing at: a panel first, then an object, then the ground */
   private target(o: THREE.Vector3, d: THREE.Vector3): { t: number; panel?: Panel; item?: Item | null; art?: Artifact; ground?: [number, number] } {
-    for (const panel of [this.info, this.menu]) { const h = panel.hit(o, d); if (h) return { t: h.t, panel, item: h.item }; }
+    for (const panel of [this.photo, this.info, this.menu, this.plan]) { const h = panel.hit(o, d); if (h) return { t: h.t, panel, item: h.item }; }
+    if (this.photo.mesh.visible) return { t: 6 };
     const site = this.w.site.quaternion, inv = new THREE.Quaternion().copy(site).invert();
     const so = o.clone().applyQuaternion(this.rig.quaternion).add(this.rig.position).applyQuaternion(inv), sd = d.clone().applyQuaternion(this.rig.quaternion).applyQuaternion(inv);
     let best: { t: number; art: Artifact } | null = null;
     this.dots.forEach((dot, k) => {
-      if (!dot.mesh.visible) return; const s = this.hot.spots[k], v = s.p.clone().sub(so), t = v.dot(sd); if (t < 0) return;
-      const miss = Math.sqrt(Math.max(0, v.lengthSq() - t * t)); if (miss < Math.max(s.a.radius, 0.04 * t) && (!best || t < best.t)) best = { t, art: s.a };
+      if (!dot.mesh.visible) return; const s = this.hot.spots[k];
+      for (const [p, r] of [[s.p, s.a.radius * (s.a.archive ? PRINT : 1)], [dot.mesh.position, 0.09]] as const) { // the object itself, or its marker
+        const v = p.clone().sub(so), t = v.dot(sd); if (t < 0) continue; if (Math.sqrt(Math.max(0, v.lengthSq() - t * t)) < Math.max(r, 0.04 * t) && (!best || t < best.t)) best = { t, art: s.a };
+      }
     });
     if (best) return best;
     const T = this.w.current.terrain;
@@ -206,12 +218,13 @@ export class VrMode {
       if (hit.panel && hit.item) seen.set(hit.panel, hit.item); if (hit.art) this.hover = hit.art;
     }
     for (; n < 2; n++) this.rays[n].visible = false;
-    for (const panel of [this.menu, this.info]) { const it = seen.get(panel) ?? null; if (panel.mesh.visible && it?.label !== panel.hot?.label) { panel.hot = it; panel.redraw(); } }
+    for (const panel of [this.menu, this.info, this.photo, this.plan]) { const it = seen.get(panel) ?? null; if (panel.mesh.visible && it?.label !== panel.hot?.label) { panel.hot = it; panel.redraw(); } }
   }
   private select(e: any) {
     if (!this.active) return; const r = this.ray(e.frame, (this.w.renderer as any).xr.getReferenceSpace(), e.inputSource); if (!r) return;
     this.place(); const hit = this.target(r.o, r.d);
     if (hit.panel) hit.item?.run();
+    else if (this.photo.mesh.visible) return; // a photograph stays up until it is closed
     else if (hit.art) this.openInfo(hit.art);
     else if (hit.ground && this.w.walker.free(...hit.ground)) { [this.w.walker.x, this.w.walker.z] = hit.ground; }
     else if (!hit.ground) this.toggleMenu(); // pointing at the sky: the way back to the menu without an A button
@@ -223,7 +236,7 @@ export class VrMode {
     const y = this.head.yaw, fx = -Math.sin(y), fz = -Math.cos(y);
     o.position.set(this.head.x + fx * dist - fz * side, Math.max(1, this.head.y) - drop, this.head.z + fz * dist + fx * side); o.rotation.set(0, y, 0);
   }
-  private toggleMenu() { if (this.info.mesh.visible) { this.closeInfo(); return; } if (this.menu.mesh.visible) this.menu.mesh.visible = false; else this.openMenu(); }
+  private toggleMenu() { if (this.info.mesh.visible || this.photo.mesh.visible) { this.closeInfo(); return; } if (this.menu.mesh.visible) this.menu.mesh.visible = false; else this.openMenu(); }
   private openMenu() { this.closeInfo(); this.front(this.menu.mesh, 1.6, 0, 0.12); this.menu.show((g) => this.paintMenu(g)); }
   private paintMenu(g: CanvasRenderingContext2D): Item[] {
     const era = eraData.find((e) => e.id === this.hooks.era())!, items: Item[] = [];
@@ -234,9 +247,10 @@ export class VrMode {
     eraData.forEach((e, k) => items.push({ x: 40 + k * 172, y: 262, w: 164, h: 84, label: e.short, on: e.id === era.id, run: () => { void this.changeEra(e.id as EraId); } }));
     g.fillText('Jump to', 40, 372);
     viewpoints.forEach((v, k) => items.push({ x: 40 + k * 344, y: 410, w: 332, h: 84, label: v.label, run: () => { this.hooks.setView(v.id as ViewId); this.align(); this.place(); this.menu.mesh.visible = false; } }));
-    items.push({ x: 40, y: 524, w: 505, h: 76, label: 'Evidence colours', on: this.hooks.evidence(), run: () => { this.hooks.setEvidence(!this.hooks.evidence()); this.menu.redraw(); } });
-    if (era.id === 'iron-age') items.push({ x: 555, y: 524, w: 505, h: 76, label: 'Guessed timber gate', on: this.hooks.timber(), run: () => { this.hooks.setTimber(!this.hooks.timber()); this.since = 0; this.menu.redraw(); } });
-    g.fillStyle = '#c3c7b9'; g.font = '25px system-ui, sans-serif'; wrap(g, 'Left stick: walk. Right stick: turn. Trigger or pinch: press a button, open a marker, or jump to the ground you point at. A or X, or trigger at the sky: this menu. The ground is illustrative, not surveyed.', 40, 616, 1020, 32, 3);
+    items.push({ x: 383, y: 524, w: 333, h: 76, label: 'Map', on: this.mapOn, run: () => this.toggleMap() });
+    items.push({ x: 40, y: 524, w: 333, h: 76, label: 'Evidence colours', on: this.hooks.evidence(), run: () => { this.hooks.setEvidence(!this.hooks.evidence()); this.menu.redraw(); } });
+    if (era.id === 'iron-age') items.push({ x: 726, y: 524, w: 334, h: 76, label: 'Guessed timber gate', on: this.hooks.timber(), run: () => { this.hooks.setTimber(!this.hooks.timber()); this.since = 0; this.menu.redraw(); } });
+    g.fillStyle = '#c3c7b9'; g.font = '25px system-ui, sans-serif'; wrap(g, 'Left stick: walk. Right stick: turn. Trigger or pinch: press a button, open a marker, or jump to the ground you point at. A or X, or trigger at the sky: this menu. Press a stick in: map. The ground is illustrative, not surveyed.', 40, 616, 1020, 32, 3);
     items.push({ x: 40, y: 728, w: 505, h: 52, label: 'Close menu', run: () => { this.menu.mesh.visible = false; } });
     items.push({ x: 555, y: 728, w: 505, h: 52, label: 'Leave VR', run: () => { void (this.w.renderer as any).xr.getSession()?.end(); } });
     return items;
@@ -247,7 +261,47 @@ export class VrMode {
     await new Promise((r) => setTimeout(r, 120)); if (!this.active) return;
     await this.hooks.setEra(id); if (this.active) this.openMenu();
   }
+  private toggleMap() { this.mapOn = !this.mapOn; this.planAt = ''; if (this.mapOn) { this.closeInfo(); this.menu.mesh.visible = false; } else this.plan.mesh.visible = false; }
+  /** the plan steps aside while a board is open, and follows the visitor */
+  private mapUpdate() {
+    const show = this.mapOn && !this.menu.mesh.visible && !this.info.mesh.visible && !this.photo.mesh.visible;
+    if (!show) { this.plan.mesh.visible = false; return; }
+    const k = this.w.walker, key = `${this.hooks.era()} ${k.x.toFixed(0)} ${k.z.toFixed(0)} ${(k.yaw * 8).toFixed(0)}`;
+    if (!this.plan.mesh.visible) { this.front(this.plan.mesh, 1.25, -0.5, 0.3); this.planAt = key; this.plan.show((g) => this.paintMap(g)); }
+    else if (key !== this.planAt) { this.planAt = key; this.plan.redraw(); }
+  }
+  private paintMap(g: CanvasRenderingContext2D): Item[] {
+    const S = 0.49, path = (l: XZ[], close = false) => { g.beginPath(); l.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (close) g.closePath(); };
+    const dot = (p: XZ, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
+    g.fillStyle = '#f2f1e9'; g.font = '600 40px system-ui, sans-serif'; g.fillText('The whole hillfort', 40, 28); g.font = '600 30px system-ui, sans-serif'; g.fillText('N ↑', 800, 34);
+    g.save(); g.translate(450, 90); g.scale(S, S); g.translate(160, 260); g.lineJoin = 'round';
+    path(OUTLINE, true); g.fillStyle = '#3f5138'; g.fill(); g.strokeStyle = '#d8c38c'; g.lineWidth = 16; g.stroke();
+    path(STREAM); g.strokeStyle = '#7fb2c9'; g.lineWidth = 9; g.stroke(); dot(POND, 18, '#7fb2c9'); dot(SPRING, 10, '#7fb2c9');
+    g.strokeStyle = '#d9d6c8'; g.setLineDash([26, 18]); path(OLD_ROAD); g.lineWidth = 8; g.stroke(); g.lineWidth = 4; for (const t of TRACKS) { path(t); g.stroke(); } g.setLineDash([]);
+    dot(NE_GATE, 18, '#fff'); dot(S_GATE, 18, '#fff');
+    const places = this.hooks.places(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 58px system-ui, sans-serif';
+    places.forEach((p, n) => { dot(p.at, 46, '#222a25'); g.fillStyle = '#f2f1e9'; g.fillText(String(n + 1), p.at[0], p.at[1] + 3); });
+    const w = this.w.walker, [X, Z] = toWorld(w.x, w.z); g.translate(X, Z); g.rotate(Math.PI / 4 - w.yaw);
+    g.fillStyle = 'rgba(255,221,80,.55)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 190, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45); g.closePath(); g.fill(); dot([0, 0], 34, '#ffdd50'); g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#c3c7b9'; g.font = '24px system-ui, sans-serif';
+    places.forEach((p, n) => g.fillText(`${n + 1}  ${p.label}`, 40, 690 + n * 34, 360));
+    g.fillText('Yellow: you and the way you face.', 40, 940); g.fillText('Traced plan, not surveyed.', 40, 972);
+    return [{ x: 560, y: 990, w: 300, h: 70, label: 'Hide map', run: () => this.toggleMap() }];
+  }
+  private openPhoto(a: Artifact) {
+    this.closeInfo(); this.menu.mesh.visible = false; this.front(this.photo.mesh, 1.7, 0, 0.05);
+    const img = new Image();
+    this.photo.show((g) => {
+      g.fillStyle = '#f2f1e9'; g.font = '600 50px system-ui, sans-serif'; g.fillText(a.title, 40, 30, 1520);
+      if (img.complete && img.naturalWidth) { const k = Math.min(1520 / img.naturalWidth, 1080 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; g.drawImage(img, 800 - w / 2, 110 + (1080 - h) / 2, w, h); }
+      else g.fillText('Loading the picture…', 560, 620);
+      g.font = '34px system-ui, sans-serif'; wrap(g, a.description, 40, 1220, 1520, 44, 3);
+      return [{ x: 40, y: 1385, w: 1520, h: 90, label: 'Close', run: () => this.closeInfo() }];
+    });
+    img.onload = () => { if (this.photo.mesh.visible) this.photo.redraw(); }; img.src = a.image!;
+  }
   private openInfo(a: Artifact) {
+    if (a.archive && a.image) { this.openPhoto(a); return; }
     this.closeInfo(); this.menu.mesh.visible = false; this.front(this.info.mesh, 1.3, 0.22, 0.1);
     const c = evidence.classes.find((k) => k.key === a.evidenceClass)!;
     this.info.show((g) => {
@@ -255,16 +309,17 @@ export class VrMode {
       g.fillStyle = '#cfe0a8'; g.font = '600 28px system-ui, sans-serif'; y = wrap(g, `${c.icon} ${a.kind} · ${a.date}`, 40, y, 820, 36, 2) + 12;
       g.fillStyle = '#f2f1e9'; g.font = '28px system-ui, sans-serif'; y = wrap(g, a.description, 40, y, 820, 37, 10) + 16;
       g.fillStyle = '#c3c7b9'; g.font = '600 26px system-ui, sans-serif'; g.fillText('Not known', 40, y); y += 34; g.font = '26px system-ui, sans-serif'; y = wrap(g, a.unknown, 40, y, 820, 34, 6) + 14;
-      wrap(g, `Material: ${a.material}. Size: ${a.size}. The placing is illustrative, not a findspot.`, 40, y, 820, 34, 5);
+      wrap(g, `${standing(a)} Material: ${a.material}. Size: ${a.size}. The placing is illustrative, not a findspot.`, 40, y, 820, 34, 6);
       return [{ x: 40, y: 1000, w: 820, h: 72, label: 'Close', run: () => this.closeInfo() }];
     });
-    const tim = this.w.current.timber as THREE.Mesh | null, geo = buildModel(a.model, this.w.current.terrain, tim ? tim.geometry : null); geo.computeBoundingBox();
-    const b = geo.boundingBox!, centre = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3()), mesh = new THREE.Mesh(geo, this.w.m.inspect);
-    mesh.position.copy(centre).multiplyScalar(-1); mesh.frustumCulled = false; this.object = new THREE.Group(); this.object.add(mesh); this.object.scale.setScalar(0.55 / size.length());
+    const { o, owned } = this.hooks.object(a), bounds = new THREE.Box3(); this.owned = owned;
+    o.updateMatrixWorld(true); o.traverse((q) => { q.frustumCulled = false; const g = (q as THREE.Mesh).geometry; if (g) { g.computeBoundingBox(); bounds.union(g.boundingBox!.clone().applyMatrix4(q.matrixWorld)); } });
+    const centre = bounds.getCenter(new THREE.Vector3()), size = bounds.getSize(new THREE.Vector3());
+    o.position.copy(centre).multiplyScalar(-1); this.object = new THREE.Group(); this.object.add(o); this.object.scale.setScalar(0.55 / size.length());
     this.front(this.object, 1.0, -0.45, 0.35); this.spin = this.object.rotation.y + 0.5; this.rig.add(this.object);
   }
   private closeInfo() {
-    this.info.mesh.visible = false; if (!this.object) return;
-    const g = (this.object.children[0] as THREE.Mesh).geometry; if (g !== (this.w.current.timber as THREE.Mesh | null)?.geometry) g.dispose(); this.object.removeFromParent(); this.object = null;
+    this.info.mesh.visible = this.photo.mesh.visible = false; if (!this.object) return;
+    if (this.owned) (this.object.children[0] as THREE.Mesh).geometry.dispose(); this.object.removeFromParent(); this.object = null;
   }
 }
